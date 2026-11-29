@@ -1,0 +1,444 @@
+name: Lock screen button final
+on: workflow_dispatch
+permissions:
+  contents: write
+  packages: read
+jobs:
+  pick:
+    runs-on: ubuntu-latest
+    env:
+      GITHUB_ACTOR: ${{ github.actor }}
+      GITHUB_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Add the feature
+        run: |
+          git config user.name "builder"
+          git config user.email "builder@users.noreply.github.com"
+          git checkout -b lock-screen-button-final
+          mkdir -p patches/src/main/resources/lockscreenbutton/host/layout
+
+          cat > patches/src/main/resources/lockscreenbutton/host/layout/youtube_controls_bottom_ui_container.xml <<'XML'
+          <?xml version="1.0" encoding="utf-8"?>
+          <android.support.constraint.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+              xmlns:yt="http://schemas.android.com/apk/res-auto"
+              android:id="@+id/youtube_controls_bottom_ui_container"
+              android:layout_width="match_parent"
+              android:layout_height="wrap_content"
+              android:layoutDirection="ltr">
+
+              <com.google.android.libraries.youtube.common.ui.TouchImageView
+                  android:id="@+id/morphe_lock_screen_button"
+                  style="@style/YouTubePlayerButton"
+                  android:layout_width="48.0dip"
+                  android:layout_height="60.0dip"
+                  android:paddingTop="6.0dp"
+                  android:paddingBottom="0dp"
+                  android:scaleType="center"
+                  android:src="@drawable/morphe_lock_screen_button_off_bold"
+                  yt:layout_constraintBottom_toTopOf="@+id/quick_actions_container"
+                  yt:layout_constraintRight_toLeftOf="@+id/fullscreen_button" />
+
+          </android.support.constraint.ConstraintLayout>
+          XML
+
+          python3 - <<'PY'
+          import os
+          d = 'patches/src/main/resources/lockscreenbutton/drawable'
+          os.makedirs(d, exist_ok=True)
+          BODY = 'M6,11h12v9H6z'
+          CLOSED = 'M8.5,11V8a3.5,3.5 0 0,1 7,0V11'
+          OPEN = 'M8.5,11V8a3.5,3.5 0 0,1 6.18,-2.25'
+          def fill(p):
+              return '    <path\n        android:fillColor="@android:color/white"\n        android:pathData="' + p + '" />\n'
+          def stroke(p):
+              return '    <path\n        android:strokeColor="@android:color/white"\n        android:strokeWidth="2"\n        android:strokeLineCap="round"\n        android:pathData="' + p + '" />\n'
+          head = '<?xml version="1.0" encoding="utf-8"?>\n<vector xmlns:android="http://schemas.android.com/apk/res/android"\n    android:width="24dp"\n    android:height="24dp"\n    android:viewportWidth="24"\n    android:viewportHeight="24">\n'
+          icons = {
+              'morphe_lock_screen_button_off': fill(BODY) + stroke(OPEN),
+              'morphe_lock_screen_button_on': fill(BODY) + stroke(CLOSED),
+          }
+          styles = ['', '_bold', '_sharp', '_fluent', '_ionicons', '_phosphor', '_phosphor_fill', '_phosphor_light', '_phosphor_duotone']
+          for name, body in icons.items():
+              for s in styles:
+                  with open(os.path.join(d, name + s + '.xml'), 'w') as f:
+                      f.write(head + body + '</vector>\n')
+          print(sorted(os.listdir(d)))
+          PY
+
+          cat > patches/src/main/kotlin/app/morphe/patches/youtube/layout/player/buttons/LockScreenButtonPatch.kt <<'KT'
+          package app.morphe.patches.youtube.layout.player.buttons
+
+          import app.morphe.patcher.patch.patch
+          import app.morphe.patches.shared.misc.settings.preference.SwitchPreference
+          import app.morphe.patches.youtube.layout.buttons.overlay.addPlayerOverlayPreferences
+          import app.morphe.patches.youtube.layout.buttons.overlay.playerOverlayButtonsSettingsPatch
+          import app.morphe.patches.youtube.layout.player.icons.copyPlayerButtonIcons
+          import app.morphe.patches.youtube.misc.extension.sharedExtensionPatch
+          import app.morphe.patches.youtube.misc.playercontrols.addLegacyBottomControl
+          import app.morphe.patches.youtube.misc.playercontrols.initializeLegacyBottomControl
+          import app.morphe.patches.youtube.misc.playercontrols.legacyPlayerControlsPatch
+          import app.morphe.patches.youtube.misc.settings.settingsPatch
+          import app.morphe.patches.youtube.shared.Constants.COMPATIBILITY_YOUTUBE
+          import app.morphe.patches.youtube.shared.hookVideoStarted
+          import app.morphe.patches.youtube.shared.startVideoInformerPatch
+
+          private const val EXTENSION_BUTTON =
+              "Lapp/morphe/extension/youtube/videoplayer/LockScreenButton;"
+
+          private val lockScreenButtonResourcePatch = patch {
+              dependsOn(
+                  settingsPatch,
+                  legacyPlayerControlsPatch
+              )
+
+              execute {
+                  copyPlayerButtonIcons("lockscreenbutton", "morphe_lock_screen_button_off", "morphe_lock_screen_button_on")
+
+                  addLegacyBottomControl("lockscreenbutton")
+              }
+          }
+
+          val lockScreenButtonPatch = patch(
+              name = "Lock screen button",
+              description = "Adds an option to show a player button that locks the screen touch input.",
+          ) {
+              dependsOn(
+                  sharedExtensionPatch,
+                  settingsPatch,
+                  startVideoInformerPatch,
+                  playerOverlayButtonsSettingsPatch,
+                  playerOverlayButtonsHookPatch,
+                  legacyPlayerControlsPatch,
+                  lockScreenButtonResourcePatch
+              )
+
+              compatibleWith(COMPATIBILITY_YOUTUBE)
+
+              execute {
+                  addPlayerOverlayPreferences(
+                      SwitchPreference("morphe_lock_screen_button")
+                  )
+
+                  addPlayerBottomButton(EXTENSION_BUTTON)
+                  initializeLegacyBottomControl(EXTENSION_BUTTON)
+
+                  hookVideoStarted("$EXTENSION_BUTTON->resetLockButton()V")
+              }
+          }
+          KT
+
+          cat > extensions/youtube/src/main/java/app/morphe/extension/youtube/videoplayer/LockScreenButton.java <<'JAVA'
+          package app.morphe.extension.youtube.videoplayer;
+
+          import android.app.Activity;
+          import android.content.Context;
+          import android.content.ContextWrapper;
+          import android.graphics.drawable.GradientDrawable;
+          import android.view.Gravity;
+          import android.view.MotionEvent;
+          import android.view.View;
+          import android.view.ViewGroup;
+          import android.view.ViewParent;
+          import android.widget.FrameLayout;
+          import android.widget.ImageView;
+
+          import androidx.annotation.Nullable;
+
+          import java.lang.ref.WeakReference;
+
+          import app.morphe.extension.shared.Logger;
+          import app.morphe.extension.shared.Utils;
+          import app.morphe.extension.youtube.patches.LegacyPlayerControlsPatch;
+          import app.morphe.extension.youtube.settings.Settings;
+
+          @SuppressWarnings("unused")
+          public class LockScreenButton {
+
+              private static final long UNLOCK_BUTTON_VISIBLE_MS = 3000;
+
+              private static boolean locked;
+
+              @Nullable
+              private static LegacyPlayerControlButton legacy;
+
+              private static WeakReference<ImageView> overlayButtonRef = new WeakReference<>(null);
+
+              @Nullable
+              private static FrameLayout lockOverlay;
+
+              @Nullable
+              private static ImageView unlockButton;
+
+              private static final Runnable hideUnlockButton = () -> {
+                  ImageView button = unlockButton;
+                  if (button != null) {
+                      button.setVisibility(View.GONE);
+                  }
+              };
+
+              /**
+               * @return If the screen is locked by this button.
+               */
+              public static boolean isLocked() {
+                  return locked;
+              }
+
+              /**
+               * Injection point.
+               */
+              public static void initializeButton(View controlsView) {
+                  try {
+                      if (LegacyPlayerControlsPatch.RESTORE_OLD_PLAYER_BUTTONS
+                              || !Settings.LOCK_SCREEN_BUTTON.get()) {
+                          return;
+                      }
+
+                      overlayButtonRef = new WeakReference<>(PlayerOverlayButton.addButton(
+                              controlsView,
+                              getIconName(),
+                              LockScreenButton::onTap,
+                              null
+                      ));
+                  } catch (Exception ex) {
+                      Logger.printException(() -> "initializeButton failure", ex);
+                  }
+              }
+
+              /**
+               * Injection point.
+               */
+              public static void initializeLegacyButton(View controlsView) {
+                  try {
+                      if (!LegacyPlayerControlsPatch.RESTORE_OLD_PLAYER_BUTTONS) {
+                          return;
+                      }
+
+                      legacy = new LegacyPlayerControlButton(
+                              controlsView,
+                              "morphe_lock_screen_button",
+                              null,
+                              getIconName(),
+                              Settings.LOCK_SCREEN_BUTTON,
+                              LockScreenButton::onTap,
+                              null
+                      );
+                  } catch (Exception ex) {
+                      Logger.printException(() -> "initializeLegacyButton failure", ex);
+                  }
+              }
+
+              /**
+               * Injection point.
+               * <p>
+               * The screen is unlocked when a new video starts.
+               */
+              public static void resetLockButton() {
+                  if (!locked) return;
+
+                  Utils.runOnMainThread(() -> {
+                      try {
+                          unlock();
+                      } catch (Exception ex) {
+                          Logger.printException(() -> "resetLockButton failure", ex);
+                      }
+                  });
+              }
+
+              private static void onTap(View view) {
+                  try {
+                      if (locked) {
+                          unlock();
+                          return;
+                      }
+
+                      Activity activity = findActivity(view.getContext());
+                      if (activity == null) {
+                          Logger.printDebug(() -> "Lock button: no activity found");
+                          return;
+                      }
+                      lock(activity);
+                  } catch (Exception ex) {
+                      Logger.printException(() -> "onTap failure", ex);
+                  }
+              }
+
+              private static void lock(Activity activity) {
+                  ViewGroup decor = (ViewGroup) activity.getWindow().getDecorView();
+                  final float density = activity.getResources().getDisplayMetrics().density;
+                  final int buttonSize = (int) (64 * density);
+                  final int margin = (int) (48 * density);
+                  final int padding = (int) (16 * density);
+
+                  FrameLayout overlay = new FrameLayout(activity);
+                  overlay.setClickable(true);
+                  overlay.setOnTouchListener((v, event) -> {
+                      if (event.getAction() == MotionEvent.ACTION_DOWN) {
+                          showUnlockButton();
+                      }
+                      return true;
+                  });
+
+                  ImageView button = new ImageView(activity);
+                  button.setImageResource(PlayerIcons.id("morphe_lock_screen_button_on"));
+                  button.setPadding(padding, padding, padding, padding);
+                  GradientDrawable background = new GradientDrawable();
+                  background.setShape(GradientDrawable.OVAL);
+                  background.setColor(0xB3000000);
+                  button.setBackground(background);
+                  button.setVisibility(View.GONE);
+                  button.setOnClickListener(v -> unlock());
+
+                  FrameLayout.LayoutParams buttonParams = new FrameLayout.LayoutParams(
+                          buttonSize, buttonSize, Gravity.CENTER_VERTICAL | Gravity.START);
+                  buttonParams.setMargins(margin, 0, 0, 0);
+                  overlay.addView(button, buttonParams);
+
+                  decor.addView(overlay, new FrameLayout.LayoutParams(
+                          ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+
+                  lockOverlay = overlay;
+                  unlockButton = button;
+                  locked = true;
+                  updateButtonIcon();
+                  showUnlockButton();
+              }
+
+              private static void unlock() {
+                  locked = false;
+
+                  FrameLayout overlay = lockOverlay;
+                  if (overlay != null) {
+                      overlay.removeCallbacks(hideUnlockButton);
+                      ViewParent parent = overlay.getParent();
+                      if (parent instanceof ViewGroup group) {
+                          group.removeView(overlay);
+                      }
+                  }
+                  lockOverlay = null;
+                  unlockButton = null;
+                  updateButtonIcon();
+              }
+
+              private static void showUnlockButton() {
+                  FrameLayout overlay = lockOverlay;
+                  ImageView button = unlockButton;
+                  if (overlay == null || button == null) return;
+
+                  button.setVisibility(View.VISIBLE);
+                  overlay.removeCallbacks(hideUnlockButton);
+                  overlay.postDelayed(hideUnlockButton, UNLOCK_BUTTON_VISIBLE_MS);
+              }
+
+              @Nullable
+              private static Activity findActivity(Context context) {
+                  while (context instanceof ContextWrapper wrapper) {
+                      if (wrapper instanceof Activity activity) {
+                          return activity;
+                      }
+                      context = wrapper.getBaseContext();
+                  }
+                  return null;
+              }
+
+              private static void updateButtonIcon() {
+                  Utils.verifyOnMainThread();
+
+                  final int icon = PlayerIcons.id(getIconBaseName());
+
+                  ImageView overlayButton = overlayButtonRef.get();
+                  if (overlayButton != null) {
+                      overlayButton.setImageResource(icon);
+                  }
+
+                  if (legacy != null) {
+                      legacy.setIcon(icon);
+                  }
+              }
+
+              private static String getIconName() {
+                  return PlayerIcons.name(getIconBaseName());
+              }
+
+              private static String getIconBaseName() {
+                  return locked
+                          ? "morphe_lock_screen_button_on"
+                          : "morphe_lock_screen_button_off";
+              }
+          }
+          JAVA
+
+          python3 - <<'PY'
+          import re, sys
+          p = 'extensions/youtube/src/main/java/app/morphe/extension/youtube/settings/Settings.java'
+          s = open(p, encoding='utf-8').read()
+          m = re.search(r'[^\n]*\bMUTE_VIDEO_BUTTON\b\s*=\s*new\s+BooleanSetting\([^;]*;', s)
+          if not m:
+              print('MUTE_VIDEO_BUTTON setting line not found')
+              sys.exit(1)
+          new = m.group(0).replace('MUTE_VIDEO_BUTTON', 'LOCK_SCREEN_BUTTON').replace('morphe_mute_video_button', 'morphe_lock_screen_button')
+          new = re.sub(r'("morphe_lock_screen_button"\s*,\s*)(TRUE|FALSE)', r'\1TRUE', new, count=1)
+          s = s[:m.end()] + '\n' + new + s[m.end():]
+          open(p, 'w', encoding='utf-8').write(s)
+          print(new)
+          PY
+
+          python3 - <<'PY'
+          import glob, re, sys
+          texts = {
+              'title': 'Show lock screen button',
+              'summary': 'Shows a player button that locks the screen. Touch the screen and tap the lock icon to unlock.',
+              'summary_on': 'Lock screen button is shown',
+              'summary_off': 'Lock screen button is hidden',
+          }
+          done = False
+          pat = re.compile(r'[ \t]*<string name="morphe_mute_video_button_([A-Za-z0-9_]+)"[^>]*>.*?</string>[ \t]*\n', re.S)
+          for f in glob.glob('patches/src/main/resources/addresources/values/**/strings.xml', recursive=True):
+              s = open(f, encoding='utf-8').read()
+              ms = list(pat.finditer(s))
+              if not ms:
+                  continue
+              block = ''
+              for m in ms:
+                  text = texts.get(m.group(1), 'Lock screen')
+                  part = m.group(0).replace('morphe_mute_video_button_', 'morphe_lock_screen_button_')
+                  part = re.sub(r'(>)(.*?)(</string>)', lambda mm: mm.group(1) + text + mm.group(3), part, count=1, flags=re.S)
+                  block += part
+              s = s[:ms[-1].end()] + block + s[ms[-1].end():]
+              open(f, 'w', encoding='utf-8').write(s)
+              print(f)
+              print(block)
+              done = True
+          if not done:
+              print('mute button strings not found')
+              sys.exit(1)
+          PY
+
+          python3 - <<'PY'
+          import re, sys
+          p = 'extensions/youtube/src/main/java/app/morphe/extension/youtube/swipecontrols/SwipeControlsHostActivity.java'
+          s = open(p, encoding='utf-8').read()
+          m = re.search(r'public static boolean isPlayerLocked\(\) \{\n', s)
+          if not m:
+              print('isPlayerLocked method not found')
+              sys.exit(1)
+          line = '        if (app.morphe.extension.youtube.videoplayer.LockScreenButton.isLocked()) return true;\n'
+          s = s[:m.end()] + line + s[m.end():]
+          open(p, 'w', encoding='utf-8').write(s)
+          print('swipe lock linked')
+          PY
+
+          git add -A
+          git commit -m "feat(YouTube): Add lock screen button"
+      - name: Test build
+        run: ./gradlew :patches:buildAndroid --no-daemon
+      - name: Push branch
+        run: git push origin lock-screen-button-final
