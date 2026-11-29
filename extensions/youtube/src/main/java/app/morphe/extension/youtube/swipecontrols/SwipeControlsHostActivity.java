@@ -11,6 +11,7 @@
 package app.morphe.extension.youtube.swipecontrols;
 
 import android.app.Activity;
+import android.graphics.Rect;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.KeyEvent;
@@ -331,7 +332,26 @@ public class SwipeControlsHostActivity extends Activity {
      * the app is pinned then, and the player it returns to is the maximized one.
      */
     public boolean isInSplitScreenMode() {
-        return isInMultiWindowMode() && !isInPictureInPictureMode();
+        return (isInMultiWindowMode() || isInFloatingWindow()) && !isInPictureInPictureMode();
+    }
+
+    /**
+     * Some devices show the app in a floating window that Android does not report as
+     * multi window mode. The window is smaller than the screen then.
+     */
+    private boolean isInFloatingWindow() {
+        try {
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return false;
+
+            View decor = getWindow().getDecorView();
+            Rect screen = getWindowManager().getMaximumWindowMetrics().getBounds();
+            long windowArea = (long) decor.getWidth() * decor.getHeight();
+            long screenArea = (long) screen.width() * screen.height();
+            return windowArea > 0 && screenArea > 0 && windowArea * 10 < screenArea * 9;
+        } catch (Exception ex) {
+            Logger.printException(() -> "isInFloatingWindow failure", ex);
+            return false;
+        }
     }
 
     /**
