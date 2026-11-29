@@ -1,0 +1,19 @@
+name: Cleanup old runs
+on: workflow_dispatch
+permissions:
+  actions: write
+  contents: read
+jobs:
+  clean:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Delete finished runs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          IDS=$(gh api --paginate "repos/$REPO/actions/runs?per_page=100&status=completed" --jq '.workflow_runs[].id')
+          echo "Found: $(echo "$IDS" | wc -l)"
+          for id in $IDS; do
+            gh api -X DELETE "repos/$REPO/actions/runs/$id" --silent || echo "skip $id"
+          done
