@@ -1,0 +1,45 @@
+name: Swipe status bar fix
+on: workflow_dispatch
+permissions:
+  contents: write
+  packages: read
+jobs:
+  pick:
+    runs-on: ubuntu-latest
+    env:
+      GITHUB_ACTOR: ${{ github.actor }}
+      GITHUB_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Add the fix
+        run: |
+          git config user.name "builder"
+          git config user.email "builder@users.noreply.github.com"
+          git checkout -b swipe-statusbar-fix
+          python3 - <<'PY'
+          import sys
+          p = 'extensions/youtube/src/main/java/app/morphe/extension/youtube/swipecontrols/controller/gesture/core/BaseGestureController.java'
+          s = open(p, encoding='utf-8').read()
+          old = 'if (statusBar && !split) return false;'
+          if s.count(old) != 1:
+              print('status bar line not found exactly once')
+              sys.exit(1)
+          new = 'if (statusBar && !split && app.morphe.extension.youtube.shared.PlayerType.getCurrent() != app.morphe.extension.youtube.shared.PlayerType.WATCH_WHILE_FULLSCREEN) return false;'
+          s = s.replace(old, new)
+          open(p, 'w', encoding='utf-8').write(s)
+          print('patched')
+          PY
+          git add -A
+          git commit -m "fix(YouTube): Allow swipe controls in fullscreen while the status bar is visible"
+      - name: Test build
+        run: ./gradlew :patches:buildAndroid --no-daemon
+      - name: Push branch
+        run: git push origin swipe-statusbar-fix
