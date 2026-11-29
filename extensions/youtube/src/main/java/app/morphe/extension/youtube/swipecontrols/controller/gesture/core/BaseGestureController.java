@@ -113,27 +113,48 @@ public abstract class BaseGestureController extends GestureDetector.SimpleOnGest
         return !dropped && ((consumed && inSwipeZone) || seeking);
     }
 
+    private static String lastCanSwipeState = "";
+
     private boolean canSwipe() {
         SwipeControlsConfigurationProvider config = controller.getConfig();
 
-        // Ignore if swipe is disabled.
-        if (!config.isSwipeControlsEnabled()) {
-            return false;
-        }
+        final boolean enabled = config.isSwipeControlsEnabled();
+        final boolean statusBar = controller.isStatusBarVisible();
+        final boolean split = controller.isInSplitScreenMode();
+        final boolean onTheGo = OnTheGoPatch.isOnTheGoActive();
+        final boolean locked = config.shouldIgnoreSwipesWhenLocked() && SwipeControlsHostActivity.isPlayerLocked();
+        logCanSwipeState(enabled, statusBar, split, onTheGo, locked);
 
-        // Ignore if status bar is visible (unless the screen is shared with another app).
-        if (controller.isStatusBarVisible() && !controller.isInSplitScreenMode()) {
-            return false;
-        }
+        if (!enabled) return false;
+        if (statusBar && !split) return false;
+        if (onTheGo) return false;
+        return !locked;
+    }
 
-        // Ignore if the On-the-go panel is open. It covers the fullscreen player,
-        // so the swipes on its controls would change the volume or brightness.
-        if (OnTheGoPatch.isOnTheGoActive()) {
-            return false;
+    private void logCanSwipeState(boolean enabled, boolean statusBar, boolean split, boolean onTheGo, boolean locked) {
+        try {
+            String size = "n/a";
+            if (android.os.Build.VERSION.SDK_INT >= 30) {
+                android.view.View decor = controller.getWindow().getDecorView();
+                android.graphics.Rect screen = controller.getWindowManager().getMaximumWindowMetrics().getBounds();
+                size = decor.getWidth() + "x" + decor.getHeight() + " of " + screen.width() + "x" + screen.height();
+            }
+            final String state = "playerType=" + app.morphe.extension.youtube.shared.PlayerType.getCurrent()
+                    + " enabled=" + enabled
+                    + " statusBarVisible=" + statusBar
+                    + " splitOrFloating=" + split
+                    + " multiWindow=" + controller.isInMultiWindowMode()
+                    + " pip=" + controller.isInPictureInPictureMode()
+                    + " onTheGo=" + onTheGo
+                    + " locked=" + locked
+                    + " window=" + size;
+            if (!state.equals(lastCanSwipeState)) {
+                lastCanSwipeState = state;
+                app.morphe.extension.shared.Logger.printDebug(() -> "SWIPEDEBUG " + state);
+            }
+        } catch (Exception ex) {
+            app.morphe.extension.shared.Logger.printException(() -> "swipe debug failure", ex);
         }
-
-        // Ignore if the native lock screen is engaged.
-        return !config.shouldIgnoreSwipesWhenLocked() || !SwipeControlsHostActivity.isPlayerLocked();
     }
 
     /**
