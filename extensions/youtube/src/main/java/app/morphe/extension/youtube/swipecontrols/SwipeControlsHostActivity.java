@@ -411,6 +411,7 @@ public class SwipeControlsHostActivity extends Activity {
      * is mounted while the screen is locked, so the mounted content is what tells both states apart.
      */
     public static boolean isPlayerLocked() {
+        if (app.morphe.extension.youtube.videoplayer.LockScreenButton.isLocked()) return true;
         ViewGroup overlay = lockModeOverlay.get();
         if (overlay == null) return false;
 
