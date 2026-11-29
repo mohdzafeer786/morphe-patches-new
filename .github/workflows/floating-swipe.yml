@@ -25,38 +25,38 @@ jobs:
           git config user.email "builder@users.noreply.github.com"
           git checkout -b floating-swipe-fix
           python3 - <<'PY'
-          import sys
+          import re, sys
           p = 'extensions/youtube/src/main/java/app/morphe/extension/youtube/swipecontrols/SwipeControlsHostActivity.java'
           s = open(p, encoding='utf-8').read()
-          old = '''    public boolean isInSplitScreenMode() {
-              return isInMultiWindowMode() && !isInPictureInPictureMode();
-          }'''
-          new = '''    public boolean isInSplitScreenMode() {
-              return (isInMultiWindowMode() || isInFloatingWindow()) && !isInPictureInPictureMode();
-          }
-
-          /**
-           * Some devices show the app in a floating window that Android does not report as
-           * multi window mode. The window is smaller than the screen then.
-           */
-          private boolean isInFloatingWindow() {
-              try {
-                  if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return false;
-
-                  View decor = getWindow().getDecorView();
-                  Rect screen = getWindowManager().getMaximumWindowMetrics().getBounds();
-                  long windowArea = (long) decor.getWidth() * decor.getHeight();
-                  long screenArea = (long) screen.width() * screen.height();
-                  return windowArea > 0 && screenArea > 0 && windowArea * 10 < screenArea * 9;
-              } catch (Exception ex) {
-                  Logger.printException(() -> "isInFloatingWindow failure", ex);
-                  return false;
-              }
-          }'''
-          if old not in s:
+          m = re.search(r'[ \t]*public boolean isInSplitScreenMode\(\) \{.*?\n[ \t]*\}\n', s, re.S)
+          if not m:
               print('isInSplitScreenMode method not found')
               sys.exit(1)
-          s = s.replace(old, new)
+          new_lines = [
+              '    public boolean isInSplitScreenMode() {',
+              '        return (isInMultiWindowMode() || isInFloatingWindow()) && !isInPictureInPictureMode();',
+              '    }',
+              '',
+              '    /**',
+              '     * Some devices show the app in a floating window that Android does not report as',
+              '     * multi window mode. The window is smaller than the screen then.',
+              '     */',
+              '    private boolean isInFloatingWindow() {',
+              '        try {',
+              '            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return false;',
+              '',
+              '            View decor = getWindow().getDecorView();',
+              '            Rect screen = getWindowManager().getMaximumWindowMetrics().getBounds();',
+              '            long windowArea = (long) decor.getWidth() * decor.getHeight();',
+              '            long screenArea = (long) screen.width() * screen.height();',
+              '            return windowArea > 0 && screenArea > 0 && windowArea * 10 < screenArea * 9;',
+              '        } catch (Exception ex) {',
+              '            Logger.printException(() -> "isInFloatingWindow failure", ex);',
+              '            return false;',
+              '        }',
+              '    }',
+          ]
+          s = s[:m.start()] + '\n'.join(new_lines) + '\n' + s[m.end():]
           imp = 'import android.app.Activity;\n'
           if imp not in s:
               print('Activity import not found')
