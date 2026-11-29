@@ -128,7 +128,9 @@ val loopCountPatch = patch(
             if (navigatorTypes.add(match.originalClassDef.type)) {
                 val navigatorClass = match.classDef
 
-                navigatorCanNavigateFingerprint(requestType).match(navigatorClass)
+                // The match is cached, so it is cleared before matching another navigator class.
+                NavigatorCanNavigateFingerprint.clearMatch()
+                NavigatorCanNavigateFingerprint.match(navigatorClass)
                     .method.addInstruction(0, setNavigatorInstruction)
 
                 navigatorClass.addPatchInterface(
