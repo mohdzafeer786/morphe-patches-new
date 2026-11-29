@@ -19,11 +19,11 @@ jobs:
           distribution: temurin
           java-version: 17
       - uses: gradle/actions/setup-gradle@v4
-      - name: Add the fix
+      - name: Add the fix and the log
         run: |
           git config user.name "builder"
           git config user.email "builder@users.noreply.github.com"
-          git checkout -b floating-swipe-fix
+          git checkout -b floating-swipe-fix-2
           python3 - <<'PY'
           import re, sys
           p = 'extensions/youtube/src/main/java/app/morphe/extension/youtube/swipecontrols/SwipeControlsHostActivity.java'
@@ -63,11 +63,70 @@ jobs:
               sys.exit(1)
           s = s.replace(imp, imp + 'import android.graphics.Rect;\n', 1)
           open(p, 'w', encoding='utf-8').write(s)
-          print('patched')
+          print('fix patched')
           PY
           git add -A
           git commit -m "fix(YouTube): Allow swipe controls in floating window mode"
+          python3 - <<'PY'
+          import re, sys
+          p = 'extensions/youtube/src/main/java/app/morphe/extension/youtube/swipecontrols/controller/gesture/core/BaseGestureController.java'
+          s = open(p, encoding='utf-8').read()
+          m = re.search(r'[ \t]*private boolean canSwipe\(\) \{.*?\n    \}\n', s, re.S)
+          if not m:
+              print('canSwipe method not found')
+              sys.exit(1)
+          new_lines = [
+              '    private static String lastCanSwipeState = "";',
+              '',
+              '    private boolean canSwipe() {',
+              '        SwipeControlsConfigurationProvider config = controller.getConfig();',
+              '',
+              '        final boolean enabled = config.isSwipeControlsEnabled();',
+              '        final boolean statusBar = controller.isStatusBarVisible();',
+              '        final boolean split = controller.isInSplitScreenMode();',
+              '        final boolean onTheGo = OnTheGoPatch.isOnTheGoActive();',
+              '        final boolean locked = config.shouldIgnoreSwipesWhenLocked() && SwipeControlsHostActivity.isPlayerLocked();',
+              '        logCanSwipeState(enabled, statusBar, split, onTheGo, locked);',
+              '',
+              '        if (!enabled) return false;',
+              '        if (statusBar && !split) return false;',
+              '        if (onTheGo) return false;',
+              '        return !locked;',
+              '    }',
+              '',
+              '    private void logCanSwipeState(boolean enabled, boolean statusBar, boolean split, boolean onTheGo, boolean locked) {',
+              '        try {',
+              '            String size = "n/a";',
+              '            if (android.os.Build.VERSION.SDK_INT >= 30) {',
+              '                android.view.View decor = controller.getWindow().getDecorView();',
+              '                android.graphics.Rect screen = controller.getWindowManager().getMaximumWindowMetrics().getBounds();',
+              '                size = decor.getWidth() + "x" + decor.getHeight() + " of " + screen.width() + "x" + screen.height();',
+              '            }',
+              '            final String state = "playerType=" + app.morphe.extension.youtube.shared.PlayerType.getCurrent()',
+              '                    + " enabled=" + enabled',
+              '                    + " statusBarVisible=" + statusBar',
+              '                    + " splitOrFloating=" + split',
+              '                    + " multiWindow=" + controller.isInMultiWindowMode()',
+              '                    + " pip=" + controller.isInPictureInPictureMode()',
+              '                    + " onTheGo=" + onTheGo',
+              '                    + " locked=" + locked',
+              '                    + " window=" + size;',
+              '            if (!state.equals(lastCanSwipeState)) {',
+              '                lastCanSwipeState = state;',
+              '                app.morphe.extension.shared.Logger.printDebug(() -> "SWIPEDEBUG " + state);',
+              '            }',
+              '        } catch (Exception ex) {',
+              '            app.morphe.extension.shared.Logger.printException(() -> "swipe debug failure", ex);',
+              '        }',
+              '    }',
+          ]
+          s = s[:m.start()] + '\n'.join(new_lines) + '\n' + s[m.end():]
+          open(p, 'w', encoding='utf-8').write(s)
+          print('log patched')
+          PY
+          git add -A
+          git commit -m "fix(YouTube): Add swipe controls debug logging"
       - name: Test build
         run: ./gradlew :patches:buildAndroid --no-daemon
       - name: Push branch
-        run: git push origin floating-swipe-fix
+        run: git push origin floating-swipe-fix-2
