@@ -1,3 +1,10 @@
+## [2.15.2](https://github.com/mohdzafeer786/morphe-patches-new/compare/v2.15.1...v2.15.2) (2026-11-29)
+
+### 🐛 Bug Fixes
+
+* **YouTube:** Add swipe controls debug logging ([6e200e2](https://github.com/mohdzafeer786/morphe-patches-new/commit/6e200e2679de16202787a855faa02615ccc7e9bb))
+* **YouTube:** Allow swipe controls in floating window mode ([30c739b](https://github.com/mohdzafeer786/morphe-patches-new/commit/30c739be59413642d872ad10e8c6ff39055bd822))
+
 ## [2.15.1](https://github.com/mohdzafeer786/morphe-patches-new/compare/v2.15.0...v2.15.1) (2026-11-29)
 
 ### 🐛 Bug Fixes
