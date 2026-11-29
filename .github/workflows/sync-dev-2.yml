@@ -3,6 +3,7 @@ on: workflow_dispatch
 permissions:
   contents: write
   packages: read
+  pull-requests: write
 jobs:
   sync:
     runs-on: ubuntu-latest
@@ -25,7 +26,9 @@ jobs:
           git config user.email "builder@users.noreply.github.com"
           printf '%s\n' 'patches/src/main/resources/addresources/values/youtube/strings.xml merge=union' 'patches/src/main/resources/addresources/values-tr-rTR/youtube/strings.xml merge=union' 'patches/src/main/kotlin/app/morphe/patches/youtube/layout/hide/general/HideLayoutComponentsPatch.kt merge=union' >> .git/info/attributes
           git fetch https://github.com/MorpheApp/morphe-patches.git dev
-          git checkout -b official-dev-sync-2
+          BR="official-dev-sync-$(date +%Y%m%d-%H%M)"
+          echo "BR=$BR" >> "$GITHUB_ENV"
+          git checkout -b "$BR"
           git merge --no-commit --no-ff FETCH_HEAD || true
           if [ -z "$(git rev-parse -q --verify MERGE_HEAD)" ]; then
             echo "Already up to date"
@@ -53,4 +56,9 @@ jobs:
       - name: Test build
         run: ./gradlew :patches:buildAndroid --no-daemon
       - name: Push branch
-        run: git push origin official-dev-sync-2
+        run: git push origin "$BR"
+      - name: Open pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh pr create --base main --head "$BR" --title "Sync official dev" --body "Merge of the official Morphe dev branch" || echo "Could not open the PR automatically. Open it from the branch."
