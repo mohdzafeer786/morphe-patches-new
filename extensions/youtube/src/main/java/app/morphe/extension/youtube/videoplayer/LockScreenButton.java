@@ -3,7 +3,7 @@ package app.morphe.extension.youtube.videoplayer;
 import android.app.Activity;
 import android.content.Context;
 import android.content.ContextWrapper;
-import android.graphics.drawable.GradientDrawable;
+import android.graphics.Rect;
 import android.view.Gravity;
 import android.view.MotionEvent;
 import android.view.View;
@@ -20,6 +20,7 @@ import app.morphe.extension.shared.Logger;
 import app.morphe.extension.shared.Utils;
 import app.morphe.extension.youtube.patches.LegacyPlayerControlsPatch;
 import app.morphe.extension.youtube.settings.Settings;
+import app.morphe.extension.youtube.shared.PlayerType;
 
 @SuppressWarnings("unused")
 public class LockScreenButton {
@@ -135,9 +136,9 @@ public class LockScreenButton {
     private static void lock(Activity activity) {
         ViewGroup decor = (ViewGroup) activity.getWindow().getDecorView();
         final float density = activity.getResources().getDisplayMetrics().density;
-        final int buttonSize = (int) (64 * density);
-        final int margin = (int) (48 * density);
-        final int padding = (int) (16 * density);
+        final int buttonSize = (int) (40 * density);
+        final int margin = (int) (32 * density);
+        final int padding = (int) (8 * density);
 
         FrameLayout overlay = new FrameLayout(activity);
         overlay.setClickable(true);
@@ -151,16 +152,11 @@ public class LockScreenButton {
         ImageView button = new ImageView(activity);
         button.setImageResource(PlayerIcons.id("morphe_lock_screen_button_on"));
         button.setPadding(padding, padding, padding, padding);
-        GradientDrawable background = new GradientDrawable();
-        background.setShape(GradientDrawable.OVAL);
-        background.setColor(0xB3000000);
-        button.setBackground(background);
         button.setVisibility(View.GONE);
         button.setOnClickListener(v -> unlock());
 
-        FrameLayout.LayoutParams buttonParams = new FrameLayout.LayoutParams(
-                buttonSize, buttonSize, Gravity.CENTER_VERTICAL | Gravity.START);
-        buttonParams.setMargins(margin, 0, 0, 0);
+        FrameLayout.LayoutParams buttonParams = new FrameLayout.LayoutParams(buttonSize, buttonSize);
+        positionUnlockButton(decor, buttonParams, buttonSize, margin);
         overlay.addView(button, buttonParams);
 
         decor.addView(overlay, new FrameLayout.LayoutParams(
@@ -171,6 +167,29 @@ public class LockScreenButton {
         locked = true;
         updateButtonIcon();
         showUnlockButton();
+    }
+
+    /**
+     * In a portrait window with the player on top, the button is placed on the video.
+     * Otherwise it is placed in the middle of the left edge.
+     */
+    private static void positionUnlockButton(ViewGroup decor, FrameLayout.LayoutParams params,
+                                             int buttonSize, int margin) {
+        final int width = decor.getWidth();
+        final int height = decor.getHeight();
+        final boolean portraitPlayer = width > 0 && width < height
+                && PlayerType.getCurrent() != PlayerType.WATCH_WHILE_FULLSCREEN;
+
+        if (portraitPlayer) {
+            Rect frame = new Rect();
+            decor.getWindowVisibleDisplayFrame(frame);
+            final int playerHeight = width * 9 / 16;
+            params.gravity = Gravity.TOP | Gravity.START;
+            params.setMargins(margin, frame.top + (playerHeight - buttonSize) / 2, 0, 0);
+        } else {
+            params.gravity = Gravity.CENTER_VERTICAL | Gravity.START;
+            params.setMargins(margin, 0, 0, 0);
+        }
     }
 
     private static void unlock() {
