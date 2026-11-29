@@ -126,7 +126,7 @@ public abstract class BaseGestureController extends GestureDetector.SimpleOnGest
         logCanSwipeState(enabled, statusBar, split, onTheGo, locked);
 
         if (!enabled) return false;
-        if (statusBar && !split) return false;
+        if (statusBar && !split && app.morphe.extension.youtube.shared.PlayerType.getCurrent() != app.morphe.extension.youtube.shared.PlayerType.WATCH_WHILE_FULLSCREEN) return false;
         if (onTheGo) return false;
         return !locked;
     }
