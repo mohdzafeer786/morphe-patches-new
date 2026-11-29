@@ -1,3 +1,9 @@
+## [2.16.0](https://github.com/mohdzafeer786/morphe-patches-new/compare/v2.15.3...v2.16.0) (2026-11-29)
+
+### ✨ New Features
+
+* **YouTube:** Add lock screen button ([d2ba7bb](https://github.com/mohdzafeer786/morphe-patches-new/commit/d2ba7bb9b70a67745ba31c55b91889cf6c3b7962))
+
 ## [2.15.3](https://github.com/mohdzafeer786/morphe-patches-new/compare/v2.15.2...v2.15.3) (2026-11-29)
 
 ### 🐛 Bug Fixes

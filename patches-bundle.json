@@ -1,8 +1,8 @@
 {
-  "created_at": "2026-11-29T08:44:32",
-  "description": "## [2.15.3](https://github.com/mohdzafeer786/morphe-patches-new/compare/v2.15.2...v2.15.3) (2026-11-29)\n\n### 🐛 Bug Fixes\n\n* **YouTube:** Allow swipe controls in fullscreen while the status bar is visible ([d7776a2](https://github.com/mohdzafeer786/morphe-patches-new/commit/d7776a287f51c3d6b2004cdb4da2bfb2c58f548e))",
-  "download_url": "https://github.com/mohdzafeer786/morphe-patches-new/releases/download/v2.15.3/patches-2.15.3.mpp",
+  "created_at": "2026-11-29T09:13:27",
+  "description": "## [2.16.0](https://github.com/mohdzafeer786/morphe-patches-new/compare/v2.15.3...v2.16.0) (2026-11-29)\n\n### ✨ New Features\n\n* **YouTube:** Add lock screen button ([d2ba7bb](https://github.com/mohdzafeer786/morphe-patches-new/commit/d2ba7bb9b70a67745ba31c55b91889cf6c3b7962))",
+  "download_url": "https://github.com/mohdzafeer786/morphe-patches-new/releases/download/v2.16.0/patches-2.16.0.mpp",
   "signature_download_url": "",
-  "version": "2.15.3",
+  "version": "2.16.0",
   "public_key": "g8Ys9leTu2yeixojeR35HrNkK6eOSLpA6nNIizRutqI="
 }
