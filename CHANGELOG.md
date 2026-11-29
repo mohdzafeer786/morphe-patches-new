@@ -1,3 +1,9 @@
+## [2.15.3](https://github.com/mohdzafeer786/morphe-patches-new/compare/v2.15.2...v2.15.3) (2026-11-29)
+
+### 🐛 Bug Fixes
+
+* **YouTube:** Allow swipe controls in fullscreen while the status bar is visible ([d7776a2](https://github.com/mohdzafeer786/morphe-patches-new/commit/d7776a287f51c3d6b2004cdb4da2bfb2c58f548e))
+
 ## [2.15.2](https://github.com/mohdzafeer786/morphe-patches-new/compare/v2.15.1...v2.15.2) (2026-11-29)
 
 ### 🐛 Bug Fixes
