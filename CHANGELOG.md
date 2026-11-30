@@ -1,3 +1,9 @@
+## [2.18.0](https://github.com/mohdzafeer786/morphe-patches-new/compare/v2.17.1...v2.18.0) (2026-11-30)
+
+### ✨ New Features
+
+* **YouTube:** Smoother volume boost with 15 steps and bass boost ([e2d9719](https://github.com/mohdzafeer786/morphe-patches-new/commit/e2d97194a4b293613412d9225811d232a1f3e2ee))
+
 ## [2.17.1](https://github.com/mohdzafeer786/morphe-patches-new/compare/v2.17.0...v2.17.1) (2026-11-29)
 
 ### 🐛 Bug Fixes
