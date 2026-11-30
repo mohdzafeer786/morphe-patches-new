@@ -8,6 +8,7 @@
 package app.morphe.extension.youtube.patches;
 
 import android.content.SharedPreferences;
+import android.media.audiofx.BassBoost;
 import android.media.audiofx.LoudnessEnhancer;
 
 import app.morphe.extension.shared.Logger;
@@ -20,8 +21,18 @@ import app.morphe.extension.youtube.settings.Settings;
 @SuppressWarnings("unused")
 public class SoundBoostPatch {
 
-    public static final int MAX_BOOST_STEPS = 4;
-    private static final int BOOST_STEP_MILLIBELS = 300;
+    public static final int MAX_BOOST_STEPS = 15;
+
+    /**
+     * Gain of a single boost step. 15 steps of 80 millibels are 12 dB in total.
+     */
+    private static final int BOOST_STEP_MILLIBELS = 80;
+
+    /**
+     * Bass boost strength at the highest boost step, from 0 to 1000. Zero turns the bass boost off.
+     * The strength grows with each boost step.
+     */
+    private static final int BASS_STRENGTH_AT_MAX_BOOST = 400;
 
     /**
      * Must be a field, SharedPreferences only holds listeners weakly.
@@ -41,6 +52,7 @@ public class SoundBoostPatch {
      */
     private static int boostStep;
     private static LoudnessEnhancer effect;
+    private static BassBoost bassEffect;
 
     /**
      * Injection point.
@@ -113,6 +125,30 @@ public class SoundBoostPatch {
         } catch (Exception ex) {
             Logger.printException(() -> "applyBoost failure", ex);
             releaseEffect();
+            return;
+        }
+
+        applyBass();
+    }
+
+    private static void applyBass() {
+        if (BASS_STRENGTH_AT_MAX_BOOST <= 0) {
+            releaseBass();
+            return;
+        }
+
+        try {
+            if (bassEffect == null) {
+                BassBoost bass = new BassBoost(0, sessionId);
+                bass.setEnabled(true);
+                bassEffect = bass;
+            }
+            if (bassEffect.getStrengthSupported()) {
+                bassEffect.setStrength((short) (boostStep * BASS_STRENGTH_AT_MAX_BOOST / MAX_BOOST_STEPS));
+            }
+        } catch (Exception ex) {
+            Logger.printException(() -> "applyBass failure", ex);
+            releaseBass();
         }
     }
 
@@ -120,6 +156,14 @@ public class SoundBoostPatch {
         if (effect != null) {
             effect.release();
             effect = null;
+        }
+        releaseBass();
+    }
+
+    private static void releaseBass() {
+        if (bassEffect != null) {
+            bassEffect.release();
+            bassEffect = null;
         }
     }
 }

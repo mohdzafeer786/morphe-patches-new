@@ -1684,6 +1684,8 @@ Settings → Playback (or Autoplay) → Autoplay next video"</string>
 
     <!-- layout.player.buttons.muteVideoButtonPatch -->
     <string name="morphe_mute_video_button_title">Show Mute button</string>
+    <string name="morphe_lock_screen_button_title">Show lock screen button</string>
+    <string name="morphe_brightness_button_title">Show brightness button</string>
 
     <!-- layout.player.overlay.customPlayerOverlayOpacityPatch -->
     <string name="morphe_player_overlay_opacity_title">Player overlay opacity</string>
