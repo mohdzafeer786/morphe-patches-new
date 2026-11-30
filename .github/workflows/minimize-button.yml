@@ -1,0 +1,311 @@
+name: Minimize button final
+on: workflow_dispatch
+permissions:
+  contents: write
+  packages: read
+jobs:
+  pick:
+    runs-on: ubuntu-latest
+    env:
+      GITHUB_ACTOR: ${{ github.actor }}
+      GITHUB_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Add the feature
+        run: |
+          git config user.name "builder"
+          git config user.email "builder@users.noreply.github.com"
+          git checkout -b minimize-button-final
+          mkdir -p patches/src/main/resources/minimizebutton/host/layout
+
+          cat > patches/src/main/resources/minimizebutton/host/layout/youtube_controls_bottom_ui_container.xml <<'XML'
+          <?xml version="1.0" encoding="utf-8"?>
+          <android.support.constraint.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+              xmlns:yt="http://schemas.android.com/apk/res-auto"
+              android:id="@+id/youtube_controls_bottom_ui_container"
+              android:layout_width="match_parent"
+              android:layout_height="wrap_content"
+              android:layoutDirection="ltr">
+
+              <com.google.android.libraries.youtube.common.ui.TouchImageView
+                  android:id="@+id/morphe_minimize_button"
+                  style="@style/YouTubePlayerButton"
+                  android:layout_width="48.0dip"
+                  android:layout_height="60.0dip"
+                  android:paddingTop="6.0dp"
+                  android:paddingBottom="0dp"
+                  android:scaleType="center"
+                  android:src="@drawable/morphe_minimize_button_off_bold"
+                  yt:layout_constraintBottom_toTopOf="@+id/quick_actions_container"
+                  yt:layout_constraintRight_toLeftOf="@+id/fullscreen_button" />
+
+          </android.support.constraint.ConstraintLayout>
+          XML
+
+          python3 - <<'PY'
+          import os
+          RECT = 'M3,5h18v14H3z'
+          MINI = 'M12,12h7v5h-7z'
+          HEAD = '<?xml version="1.0" encoding="utf-8"?>\n<vector xmlns:android="http://schemas.android.com/apk/res/android"\n    android:width="24dp"\n    android:height="24dp"\n    android:viewportWidth="24"\n    android:viewportHeight="24">\n'
+          STYLES = {
+              '': {'w': 1.5, 'cap': 'round', 'join': 'round', 'mode': 'outline'},
+              '_bold': {'w': 2.5, 'cap': 'round', 'join': 'round', 'mode': 'outline'},
+              '_sharp': {'w': 2, 'cap': 'butt', 'join': 'miter', 'mode': 'outline'},
+              '_fluent': {'w': 1.75, 'cap': 'round', 'join': 'round', 'mode': 'outline'},
+              '_ionicons': {'w': 2.25, 'cap': 'round', 'join': 'round', 'mode': 'outline'},
+              '_phosphor': {'w': 2, 'cap': 'round', 'join': 'round', 'mode': 'outline'},
+              '_phosphor_light': {'w': 1.25, 'cap': 'round', 'join': 'round', 'mode': 'outline'},
+              '_phosphor_fill': {'w': 2, 'cap': 'round', 'join': 'round', 'mode': 'fill'},
+              '_phosphor_duotone': {'w': 2, 'cap': 'round', 'join': 'round', 'mode': 'duotone'},
+          }
+          def stroke(p, st):
+              return '    <path\n        android:strokeColor="@android:color/white"\n        android:strokeWidth="%s"\n        android:strokeLineCap="%s"\n        android:strokeLineJoin="%s"\n        android:pathData="%s" />\n' % (st['w'], st['cap'], st['join'], p)
+          def fill(p):
+              return '    <path\n        android:fillColor="@android:color/white"\n        android:pathData="' + p + '" />\n'
+          def duo(p):
+              return '    <path\n        android:fillColor="#59FFFFFF"\n        android:pathData="' + p + '" />\n'
+          def build(st):
+              out = ''
+              if st['mode'] == 'duotone':
+                  out += duo(RECT)
+              return out + stroke(RECT, st) + fill(MINI)
+          d = 'patches/src/main/resources/minimizebutton/drawable'
+          os.makedirs(d, exist_ok=True)
+          for name in ['morphe_minimize_button_off', 'morphe_minimize_button_on']:
+              for suffix, st in STYLES.items():
+                  with open(os.path.join(d, name + suffix + '.xml'), 'w') as f:
+                      f.write(HEAD + build(st) + '</vector>\n')
+          print(len(os.listdir(d)))
+          PY
+
+          cat > patches/src/main/kotlin/app/morphe/patches/youtube/layout/player/buttons/MinimizeButtonPatch.kt <<'KT'
+          package app.morphe.patches.youtube.layout.player.buttons
+
+          import app.morphe.patcher.patch.patch
+          import app.morphe.patches.shared.misc.settings.preference.SwitchPreference
+          import app.morphe.patches.youtube.layout.buttons.overlay.addPlayerOverlayPreferences
+          import app.morphe.patches.youtube.layout.buttons.overlay.playerOverlayButtonsSettingsPatch
+          import app.morphe.patches.youtube.layout.player.icons.copyPlayerButtonIcons
+          import app.morphe.patches.youtube.misc.extension.sharedExtensionPatch
+          import app.morphe.patches.youtube.misc.playercontrols.addLegacyBottomControl
+          import app.morphe.patches.youtube.misc.playercontrols.initializeLegacyBottomControl
+          import app.morphe.patches.youtube.misc.playercontrols.legacyPlayerControlsPatch
+          import app.morphe.patches.youtube.misc.settings.settingsPatch
+          import app.morphe.patches.youtube.shared.Constants.COMPATIBILITY_YOUTUBE
+
+          private const val EXTENSION_BUTTON =
+              "Lapp/morphe/extension/youtube/videoplayer/MinimizeButton;"
+
+          private val minimizeButtonResourcePatch = patch {
+              dependsOn(
+                  settingsPatch,
+                  legacyPlayerControlsPatch
+              )
+
+              execute {
+                  copyPlayerButtonIcons("minimizebutton", "morphe_minimize_button_off", "morphe_minimize_button_on")
+
+                  addLegacyBottomControl("minimizebutton")
+              }
+          }
+
+          val minimizeButtonPatch = patch(
+              name = "Minimize button",
+              description = "Adds an option to show a player button that minimizes the video to the miniplayer.",
+          ) {
+              dependsOn(
+                  sharedExtensionPatch,
+                  settingsPatch,
+                  playerOverlayButtonsSettingsPatch,
+                  playerOverlayButtonsHookPatch,
+                  legacyPlayerControlsPatch,
+                  minimizeButtonResourcePatch
+              )
+
+              compatibleWith(COMPATIBILITY_YOUTUBE)
+
+              execute {
+                  addPlayerOverlayPreferences(
+                      SwitchPreference("morphe_minimize_button")
+                  )
+
+                  addPlayerBottomButton(EXTENSION_BUTTON)
+                  initializeLegacyBottomControl(EXTENSION_BUTTON)
+              }
+          }
+          KT
+
+          cat > extensions/youtube/src/main/java/app/morphe/extension/youtube/videoplayer/MinimizeButton.java <<'JAVA'
+          package app.morphe.extension.youtube.videoplayer;
+
+          import android.app.Activity;
+          import android.content.Context;
+          import android.content.ContextWrapper;
+          import android.os.SystemClock;
+          import android.view.KeyEvent;
+          import android.view.View;
+
+          import androidx.annotation.Nullable;
+
+          import app.morphe.extension.shared.Logger;
+          import app.morphe.extension.youtube.patches.LegacyPlayerControlsPatch;
+          import app.morphe.extension.youtube.settings.Settings;
+          import app.morphe.extension.youtube.shared.PlayerType;
+
+          @SuppressWarnings("unused")
+          public class MinimizeButton {
+
+              private static final long SECOND_BACK_DELAY_MS = 600;
+
+              /**
+               * Injection point.
+               */
+              public static void initializeButton(View controlsView) {
+                  try {
+                      if (LegacyPlayerControlsPatch.RESTORE_OLD_PLAYER_BUTTONS
+                              || !Settings.MINIMIZE_BUTTON.get()) {
+                          return;
+                      }
+
+                      PlayerOverlayButton.addButton(
+                              controlsView,
+                              getIconName(),
+                              MinimizeButton::onTap,
+                              null
+                      );
+                  } catch (Exception ex) {
+                      Logger.printException(() -> "initializeButton failure", ex);
+                  }
+              }
+
+              /**
+               * Injection point.
+               */
+              public static void initializeLegacyButton(View controlsView) {
+                  try {
+                      if (!LegacyPlayerControlsPatch.RESTORE_OLD_PLAYER_BUTTONS) {
+                          return;
+                      }
+
+                      new LegacyPlayerControlButton(
+                              controlsView,
+                              "morphe_minimize_button",
+                              null,
+                              getIconName(),
+                              Settings.MINIMIZE_BUTTON,
+                              MinimizeButton::onTap,
+                              null
+                      );
+                  } catch (Exception ex) {
+                      Logger.printException(() -> "initializeLegacyButton failure", ex);
+                  }
+              }
+
+              private static void onTap(View view) {
+                  try {
+                      Activity activity = findActivity(view.getContext());
+                      if (activity == null) {
+                          Logger.printDebug(() -> "Minimize button: no activity found");
+                          return;
+                      }
+
+                      PlayerType type = PlayerType.getCurrent();
+                      if (type == PlayerType.WATCH_WHILE_FULLSCREEN) {
+                          // The first back press leaves fullscreen, the second one minimizes the player.
+                          sendBack(activity);
+                          view.postDelayed(() -> {
+                              if (PlayerType.getCurrent() == PlayerType.WATCH_WHILE_MAXIMIZED) {
+                                  sendBack(activity);
+                              }
+                          }, SECOND_BACK_DELAY_MS);
+                      } else if (type == PlayerType.WATCH_WHILE_MAXIMIZED) {
+                          sendBack(activity);
+                      }
+                  } catch (Exception ex) {
+                      Logger.printException(() -> "onTap failure", ex);
+                  }
+              }
+
+              private static void sendBack(Activity activity) {
+                  final long now = SystemClock.uptimeMillis();
+                  activity.dispatchKeyEvent(new KeyEvent(now, now, KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_BACK, 0));
+                  activity.dispatchKeyEvent(new KeyEvent(now, now, KeyEvent.ACTION_UP, KeyEvent.KEYCODE_BACK, 0));
+              }
+
+              @Nullable
+              private static Activity findActivity(Context context) {
+                  while (context instanceof ContextWrapper wrapper) {
+                      if (wrapper instanceof Activity activity) {
+                          return activity;
+                      }
+                      context = wrapper.getBaseContext();
+                  }
+                  return null;
+              }
+
+              private static String getIconName() {
+                  return PlayerIcons.name("morphe_minimize_button_off");
+              }
+          }
+          JAVA
+
+          python3 - <<'PY'
+          import re, sys
+          p = 'extensions/youtube/src/main/java/app/morphe/extension/youtube/settings/Settings.java'
+          s = open(p, encoding='utf-8').read()
+          m = re.search(r'[^\n]*\bMUTE_VIDEO_BUTTON\b\s*=\s*new\s+BooleanSetting\([^;]*;', s)
+          if not m:
+              print('MUTE_VIDEO_BUTTON setting line not found')
+              sys.exit(1)
+          new = m.group(0).replace('MUTE_VIDEO_BUTTON', 'MINIMIZE_BUTTON').replace('morphe_mute_video_button', 'morphe_minimize_button')
+          new = re.sub(r'("morphe_minimize_button"\s*,\s*)(TRUE|FALSE)', r'\1TRUE', new, count=1)
+          s = s[:m.end()] + '\n' + new + s[m.end():]
+          open(p, 'w', encoding='utf-8').write(s)
+          print(new)
+          PY
+
+          python3 - <<'PY'
+          import glob, re, sys
+          texts = {
+              'title': 'Show minimize button',
+              'summary': 'Shows a player button that minimizes the video to the miniplayer.',
+              'summary_on': 'Minimize button is shown',
+              'summary_off': 'Minimize button is hidden',
+          }
+          done = False
+          pat = re.compile(r'[ \t]*<string name="morphe_mute_video_button_([A-Za-z0-9_]+)"[^>]*>.*?</string>[ \t]*\n', re.S)
+          for f in glob.glob('patches/src/main/resources/addresources/values/**/strings.xml', recursive=True):
+              s = open(f, encoding='utf-8').read()
+              ms = list(pat.finditer(s))
+              if not ms:
+                  continue
+              block = ''
+              for m in ms:
+                  text = texts.get(m.group(1), 'Minimize')
+                  part = m.group(0).replace('morphe_mute_video_button_', 'morphe_minimize_button_')
+                  part = re.sub(r'(>)(.*?)(</string>)', lambda mm: mm.group(1) + text + mm.group(3), part, count=1, flags=re.S)
+                  block += part
+              s = s[:ms[-1].end()] + block + s[ms[-1].end():]
+              open(f, 'w', encoding='utf-8').write(s)
+              print(f)
+              print(block)
+              done = True
+          if not done:
+              print('mute button strings not found')
+              sys.exit(1)
+          PY
+
+          git add -A
+          git commit -m "feat(YouTube): Add minimize button"
+      - name: Test build
+        run: ./gradlew :patches:buildAndroid --no-daemon
+      - name: Push branch
+        run: git push origin minimize-button-final
