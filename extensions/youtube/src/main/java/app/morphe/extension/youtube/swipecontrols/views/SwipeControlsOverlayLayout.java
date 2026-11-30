@@ -296,15 +296,12 @@ public final class SwipeControlsOverlayLayout extends RelativeLayout implements 
 
         // Levels above 100% only exist when volume boost is allowed, so it is the only case
         // where the level is shown as a percentage, and it fills the bar.
-        final String text;
+        final String text = String.valueOf(isBoosted ? maximumVolume + boostStep : newVolume);
         if (isBoosted) {
-            text = (100 + boostStep * VOLUME_BOOST_PERCENT_PER_STEP) + "%";
-        } else if (SoundBoostPatch.isBoostAllowed()) {
-            text = (int) Math.rint(volumePercentage) + "%";
+            showFeedbackView(text, boostStep, SoundBoostPatch.MAX_BOOST_STEPS, icon, false, true);
         } else {
-            text = String.valueOf(newVolume);
+            showFeedbackView(text, newVolume, maximumVolume, icon, false, false);
         }
-        showFeedbackView(text, newVolume, maximumVolume, icon, false, isBoosted);
     }
 
     // Handle brightness change.
