@@ -1,3 +1,9 @@
+## [2.20.0](https://github.com/mohdzafeer786/morphe-patches-new/compare/v2.19.0...v2.20.0) (2026-11-30)
+
+### ✨ New Features
+
+* **YouTube:** Add minimize button ([feeefe1](https://github.com/mohdzafeer786/morphe-patches-new/commit/feeefe144a1513b68687e0cb17f3a1aca0edd2be))
+
 ## [2.19.0](https://github.com/mohdzafeer786/morphe-patches-new/compare/v2.18.0...v2.19.0) (2026-11-30)
 
 ### ✨ New Features
