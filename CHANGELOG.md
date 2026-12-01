@@ -1,3 +1,9 @@
+## [2.20.1](https://github.com/mohdzafeer786/morphe-patches-new/compare/v2.20.0...v2.20.1) (2026-12-01)
+
+### 🐛 Bug Fixes
+
+* **YouTube:** Make the minimize button minimize from fullscreen ([0afe2f7](https://github.com/mohdzafeer786/morphe-patches-new/commit/0afe2f728c84e194aa59a4a7202e1aee4d3fc37c))
+
 ## [2.20.0](https://github.com/mohdzafeer786/morphe-patches-new/compare/v2.19.0...v2.20.0) (2026-11-30)
 
 ### ✨ New Features
