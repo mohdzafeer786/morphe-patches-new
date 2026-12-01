@@ -3,6 +3,8 @@ package app.morphe.extension.youtube.videoplayer;
 import android.app.Activity;
 import android.content.Context;
 import android.content.ContextWrapper;
+import android.os.Handler;
+import android.os.Looper;
 import android.os.SystemClock;
 import android.view.KeyEvent;
 import android.view.View;
@@ -17,7 +19,16 @@ import app.morphe.extension.youtube.shared.PlayerType;
 @SuppressWarnings("unused")
 public class MinimizeButton {
 
-    private static final long SECOND_BACK_DELAY_MS = 600;
+    private static final long CHECK_INTERVAL_MS = 150;
+    private static final long VERIFY_DELAY_MS = 500;
+    private static final int MAX_CHECKS = 40;
+
+    private static final Handler handler = new Handler(Looper.getMainLooper());
+
+    /**
+     * Incremented on every tap, so older waiting loops stop when the button is tapped again.
+     */
+    private static int pendingToken;
 
     /**
      * Injection point.
@@ -71,21 +82,40 @@ public class MinimizeButton {
                 return;
             }
 
+            final int token = ++pendingToken;
             PlayerType type = PlayerType.getCurrent();
             if (type == PlayerType.WATCH_WHILE_FULLSCREEN) {
-                // The first back press leaves fullscreen, the second one minimizes the player.
+                // The first back press leaves fullscreen. The second one is sent from
+                // a handler that does not depend on the button view, since that view
+                // is removed when fullscreen is left.
                 sendBack(activity);
-                view.postDelayed(() -> {
-                    if (PlayerType.getCurrent() == PlayerType.WATCH_WHILE_MAXIMIZED) {
-                        sendBack(activity);
-                    }
-                }, SECOND_BACK_DELAY_MS);
+                poll(activity, token, 0, 0);
             } else if (type == PlayerType.WATCH_WHILE_MAXIMIZED) {
                 sendBack(activity);
             }
         } catch (Exception ex) {
             Logger.printException(() -> "onTap failure", ex);
         }
+    }
+
+    private static void poll(Activity activity, int token, int checks, int backsAfterMaximized) {
+        handler.postDelayed(() -> {
+            try {
+                if (token != pendingToken) return;
+
+                PlayerType type = PlayerType.getCurrent();
+                if (type == PlayerType.WATCH_WHILE_MAXIMIZED) {
+                    if (backsAfterMaximized >= 2) return;
+
+                    sendBack(activity);
+                    poll(activity, token, checks + 1, backsAfterMaximized + 1);
+                } else if (backsAfterMaximized == 0 && checks < MAX_CHECKS) {
+                    poll(activity, token, checks + 1, 0);
+                }
+            } catch (Exception ex) {
+                Logger.printException(() -> "poll failure", ex);
+            }
+        }, backsAfterMaximized == 0 ? CHECK_INTERVAL_MS : VERIFY_DELAY_MS);
     }
 
     private static void sendBack(Activity activity) {
