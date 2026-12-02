@@ -33,14 +33,12 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
-      - name: Build Morphe plus my features group by group
+      - name: Build Morphe dev plus my features
         run: |
           set +e
           git config user.name "github-actions"
           git config user.email "github-actions@users.noreply.github.com"
           git remote add morphe https://github.com/MorpheApp/morphe-patches.git
-
-          printf '%s\n' 'Settings.java merge=union' 'strings.xml merge=union' >> .git/info/attributes
 
           cat > /tmp/dedupe.py << 'PY'
           import re, sys
@@ -82,25 +80,62 @@ jobs:
 
           for p in sys.argv[1:]:
               if p.endswith('.java'):
-                  print(p, 'duplicates hataye:', dedupe_java(p))
+                  dedupe_java(p)
               elif p.endswith('.xml'):
-                  print(p, 'duplicates hataye:', dedupe_xml(p))
+                  dedupe_xml(p)
+          PY
+
+          cat > /tmp/inject.py << 'PY'
+          import re, subprocess, sys
+
+          path, commit = sys.argv[1], sys.argv[2]
+          diff = subprocess.run(['git', 'diff', '-U0', commit + '^', commit, '--', path],
+                                capture_output=True, text=True).stdout
+          added = [l[1:] for l in diff.split('\n') if l.startswith('+') and not l.startswith('+++')]
+          imports = [l for l in added if l.startswith('import ')]
+          decls, i = [], 0
+          while i < len(added):
+              if re.match(r'\s*public static final\s', added[i]):
+                  j = i
+                  while not re.search(r';\s*(//.*)?$', added[j]) and j + 1 < len(added):
+                      j += 1
+                  decls.append('\n'.join(added[i:j + 1]))
+                  i = j + 1
+              else:
+                  i += 1
+
+          text = open(path, encoding='utf-8').read()
+          for imp in imports:
+              if imp not in text:
+                  found = list(re.finditer(r'^import .*;[ \t]*$', text, re.M))
+                  pos = found[-1].end() if found else 0
+                  text = text[:pos] + '\n' + imp + text[pos:]
+
+          existing = set(re.findall(r'public static final\s+.+?\s([A-Z][A-Z0-9_]*)\s*=', text))
+          new = []
+          for d in decls:
+              m = re.search(r'public static final\s+.+?\s([A-Z][A-Z0-9_]*)\s*=', d)
+              if m and m.group(1) not in existing:
+                  existing.add(m.group(1))
+                  new.append(d)
+          if new:
+              idx = text.rstrip().rfind('}')
+              text = text[:idx].rstrip('\n') + '\n\n' + '\n'.join(new) + '\n' + text[idx:]
+          open(path, 'w', encoding='utf-8').write(text)
           PY
 
           # Feature groups: naam + commits. Naye commits yahan jod sakte ho.
           GROUPS_DEF='
+          misc 596531dfa 109d16b2e
           buffer 159ee7dd3
           block 408374213 9e0bda2bf b98d406eb 275014648 7c3db78ec
           shortstoolbar 09e56adab e50bc4d23
-          swipe 3ed24293c 249dcd116 a55e29935 30c739be5 d7776a287
           settingsprofile d8e07406b 2edf1914a
           dimshorts 1f84bdccf
           brightness 72a5b86ba 080bf2d0d de02a6a9b d23d4405c b61265249 2c98cd922
           lock d2ba7bb9b db7c4e25a
           volume e2d97194a
           minimize feeefe144 0afe2f728
-          misc 596531dfa 109d16b2e
-          seemoredebug 58643cde8
           '
           GSHA=$(echo "$GROUPS_DEF" | sha1sum | cut -c1-6)
 
@@ -124,11 +159,29 @@ jobs:
               done
               find . -name '*.mpp' -not -path '*/node_modules/*' -delete 2>/dev/null
               if build_mpp; then
-                git diff --quiet || git commit -qam "dedupe"
+                git add -A
+                git commit -qm "dedupe" --allow-empty
                 return 0
               fi
             fi
             return 1
+          }
+
+          apply_commit() {
+            c="$1"
+            git cherry-pick -n -X theirs "$c" > /tmp/cp.log 2>&1
+            if [ -n "$(git diff --name-only --diff-filter=U)" ]; then
+              git reset -q --hard HEAD
+              return 1
+            fi
+            SJ=$(git ls-files | grep 'extension/youtube/settings/Settings.java$' | head -1)
+            if [ -n "$SJ" ] && git show --name-only --format= "$c" | grep -q 'settings/Settings.java$'; then
+              git checkout HEAD -- "$SJ"
+              python3 /tmp/inject.py "$SJ" "$c"
+            fi
+            git add -A
+            git commit -q -C "$c" --allow-empty
+            return 0
           }
 
           try_group() {
@@ -143,23 +196,15 @@ jobs:
             OKG=1
             for c in $(cat /tmp/go.txt); do
               if [ -z "$(git show --name-only --format= "$c" | grep -v '^\.github/' | grep -v '^$')" ]; then continue; fi
-              if git cherry-pick -x --allow-empty --keep-redundant-commits "$c" > /dev/null 2>&1; then
-                :
-              else
-                git cherry-pick --abort > /dev/null 2>&1
-                if git cherry-pick -x -X theirs --allow-empty --keep-redundant-commits "$c" > /dev/null 2>&1; then
-                  :
-                else
-                  git cherry-pick --abort > /dev/null 2>&1
-                  REASON="conflict: $(git log -1 --format='%h %s' "$c" | cut -c1-80)"
-                  OKG=0
-                  break
-                fi
+              if ! apply_commit "$c"; then
+                REASON="conflict: $(git log -1 --format='%h %s' "$c" | cut -c1-70)"
+                OKG=0
+                break
               fi
             done
             if [ "$OKG" -eq 1 ]; then
               if ! group_build; then
-                REASON="build fail: $(grep -m 2 'error' build.log | sed 's#.*/extensions/#extensions/#' | cut -c1-140 | tr '\n' ' ')"
+                REASON="build fail: $(grep -A1 -m 3 'error:' build.log | sed 's#.*/extensions/#extensions/#' | cut -c1-150 | tr '\n' ' ')"
                 OKG=0
               fi
             fi
@@ -172,63 +217,50 @@ jobs:
             fi
           }
 
-          build_one() {
-            MB="$1"; KIND="$2"
-            echo "### Morphe $MB + aapke features" >> "$GITHUB_STEP_SUMMARY"
+          MB=dev
+          echo "### Morphe dev + aapke features" >> "$GITHUB_STEP_SUMMARY"
 
-            if ! git fetch --no-tags morphe "$MB"; then
-              echo "Morphe fetch nahi hua." >> "$GITHUB_STEP_SUMMARY"; return
-            fi
+          if ! git fetch --no-tags morphe "$MB"; then
+            echo "Morphe fetch nahi hua." >> "$GITHUB_STEP_SUMMARY"; exit 0
+          fi
 
-            MSHA=$(git rev-parse --short=7 "morphe/$MB")
-            TAG="custom-$MB-m$MSHA-g5-$GSHA"
+          MSHA=$(git rev-parse --short=7 "morphe/$MB")
+          TAG="custom-dev-m$MSHA-g6-$GSHA"
 
-            if gh release view "$TAG" > /dev/null 2>&1; then
-              echo "Kuch naya nahi hai ($TAG pehle se hai)." >> "$GITHUB_STEP_SUMMARY"; return
-            fi
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            echo "Kuch naya nahi hai ($TAG pehle se hai)." >> "$GITHUB_STEP_SUMMARY"; exit 0
+          fi
 
-            git checkout -q -f -B work "morphe/$MB"
-            git clean -fdq
+          git checkout -q -f -B work "morphe/$MB"
+          git clean -fdq
 
-            GOOD=""
-            BAD=""
-            echo "$GROUPS_DEF" | while read -r line; do
-              [ -z "$line" ] && continue
-              set -- $line
-              echo "$line" >> /tmp/gl_$MB.txt
-            done
-            while read -r line; do
-              [ -z "$line" ] && continue
-              try_group $line
-            done < /tmp/gl_$MB.txt
+          GOOD=""
+          BAD=""
+          echo "$GROUPS_DEF" | sed '/^[[:space:]]*$/d' > /tmp/gl.txt
+          while read -r line; do
+            try_group $line
+          done < /tmp/gl.txt
 
-            echo "Lag gaye (build pass):${GOOD:- koi nahi}" >> "$GITHUB_STEP_SUMMARY"
-            if [ -n "$BAD" ]; then
-              echo "Skip hue (inke features is release mein nahi):$BAD" >> "$GITHUB_STEP_SUMMARY"
-            fi
+          echo "Lag gaye (build pass):${GOOD:- koi nahi}" >> "$GITHUB_STEP_SUMMARY"
+          if [ -n "$BAD" ]; then
+            echo "Skip hue (inke features is release mein nahi):$BAD" >> "$GITHUB_STEP_SUMMARY"
+          fi
 
-            if [ -z "$GOOD" ]; then
-              echo "Koi group nahi laga, release skip." >> "$GITHUB_STEP_SUMMARY"; return
-            fi
+          if [ -z "$GOOD" ]; then
+            echo "Koi group nahi laga, release skip." >> "$GITHUB_STEP_SUMMARY"; exit 0
+          fi
 
-            find . -name '*.mpp' -not -path '*/node_modules/*' -delete 2>/dev/null
-            if ! build_mpp; then
-              echo "Final build fail hua, release NAHI bana." >> "$GITHUB_STEP_SUMMARY"
-              return
-            fi
+          find . -name '*.mpp' -not -path '*/node_modules/*' -delete 2>/dev/null
+          if ! build_mpp; then
+            echo "Final build fail hua, release NAHI bana." >> "$GITHUB_STEP_SUMMARY"; exit 0
+          fi
 
-            FILE=$(find . -name '*.mpp' -not -path '*/node_modules/*' | head -n 1)
-            cp "$FILE" "./patches-$TAG.mpp"
-            FLAG=""
-            [ "$KIND" = "pre" ] && FLAG="--prerelease"
-            NOTES="Morphe $MB ($MSHA) + features:${GOOD}"
-            if gh release create "$TAG" "./patches-$TAG.mpp" --target "$GITHUB_SHA" --title "$TAG" --notes "$NOTES" $FLAG; then
-              echo "Release ban gaya: $TAG" >> "$GITHUB_STEP_SUMMARY"
-            else
-              echo "Release banana fail hua." >> "$GITHUB_STEP_SUMMARY"
-            fi
-          }
-
-          build_one dev pre
-          build_one main stable
+          FILE=$(find . -name '*.mpp' -not -path '*/node_modules/*' | head -n 1)
+          cp "$FILE" "./patches-$TAG.mpp"
+          NOTES="Morphe dev ($MSHA) + features:${GOOD}"
+          if gh release create "$TAG" "./patches-$TAG.mpp" --target "$GITHUB_SHA" --title "$TAG" --notes "$NOTES" --prerelease; then
+            echo "Release ban gaya: $TAG" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "Release banana fail hua." >> "$GITHUB_STEP_SUMMARY"
+          fi
           exit 0
