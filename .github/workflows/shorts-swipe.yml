@@ -1,0 +1,55 @@
+name: Shorts swipe controls
+on: workflow_dispatch
+permissions:
+  contents: write
+  packages: read
+jobs:
+  pick:
+    runs-on: ubuntu-latest
+    env:
+      GITHUB_ACTOR: ${{ github.actor }}
+      GITHUB_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Add the feature
+        run: |
+          git config user.name "builder"
+          git config user.email "builder@users.noreply.github.com"
+          git checkout -b shorts-swipe-controls
+          python3 - <<'PY'
+          import sys
+          base = 'extensions/youtube/src/main/java/app/morphe/extension/youtube/swipecontrols/'
+
+          p = base + 'SwipeControlsConfigurationProvider.java'
+          s = open(p, encoding='utf-8').read()
+          old = '&& (isFullscreenOrMultiWindowVideo() || isVideoSliding());'
+          if s.count(old) != 1:
+              print('enable condition not found exactly once')
+              sys.exit(1)
+          s = s.replace(old, '&& (isFullscreenOrMultiWindowVideo() || isVideoSliding() || app.morphe.extension.youtube.shared.ShortsPlayerState.isOpen());')
+          open(p, 'w', encoding='utf-8').write(s)
+
+          p = base + 'controller/gesture/core/BaseGestureController.java'
+          s = open(p, encoding='utf-8').read()
+          old = 'PlayerType.WATCH_WHILE_FULLSCREEN) return false;'
+          if s.count(old) != 1:
+              print('status bar rule not found exactly once')
+              sys.exit(1)
+          s = s.replace(old, 'PlayerType.WATCH_WHILE_FULLSCREEN && !app.morphe.extension.youtube.shared.ShortsPlayerState.isOpen()) return false;')
+          open(p, 'w', encoding='utf-8').write(s)
+          print('patched')
+          PY
+          git add -A
+          git commit -m "feat(YouTube - Swipe controls): Enable swipe controls in Shorts"
+      - name: Test build
+        run: ./gradlew :patches:buildAndroid --no-daemon
+      - name: Push branch
+        run: git push origin shorts-swipe-controls
