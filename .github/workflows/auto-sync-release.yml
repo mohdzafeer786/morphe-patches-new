@@ -1,0 +1,91 @@
+name: Auto sync Morphe and release
+
+on:
+  schedule:
+    - cron: "10 * * * *"   # har ghante
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: morphe-auto-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RELEASE_WORKFLOW: Release
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Sync Morphe and release
+        run: |
+          set +e
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git remote add morphe https://github.com/MorpheApp/morphe-patches.git
+
+          sync_branch() {
+            MB="$1"; OB="$2"
+            echo "### Morphe $MB -> aapki $OB" >> "$GITHUB_STEP_SUMMARY"
+
+            if ! git fetch --no-tags morphe "$MB"; then
+              echo "Morphe fetch nahi hua, agle ghante try hoga." >> "$GITHUB_STEP_SUMMARY"; return
+            fi
+            if ! git ls-remote --exit-code --heads origin "$OB" > /dev/null 2>&1; then
+              echo "Aapki repo mein $OB branch nahi hai, skip." >> "$GITHUB_STEP_SUMMARY"; return
+            fi
+            git fetch --no-tags origin "$OB"
+            git checkout -q -B "$OB" "origin/$OB"
+
+            if git merge-base --is-ancestor "morphe/$MB" HEAD; then
+              echo "Kuch naya nahi hai." >> "$GITHUB_STEP_SUMMARY"; return
+            fi
+
+            BASE_SHA=$(git rev-parse HEAD)
+            git merge --no-commit --no-ff "morphe/$MB" > merge.log 2>&1
+
+            # Release se judi files mein conflict aaye toh aapki wali rakho
+            for f in $(git diff --name-only --diff-filter=U); do
+              case "$f" in
+                CHANGELOG.md|gradle.properties|*.json|api/*)
+                  git checkout --ours -- "$f"; git add "$f" ;;
+              esac
+            done
+
+            if [ -n "$(git diff --name-only --diff-filter=U)" ]; then
+              echo "Merge conflict in:" >> "$GITHUB_STEP_SUMMARY"
+              git diff --name-only --diff-filter=U >> "$GITHUB_STEP_SUMMARY"
+              echo "Merge roka gaya, kuch badla nahi. Mujhe (Claude ko) yeh list bhej do." >> "$GITHUB_STEP_SUMMARY"
+              git merge --abort
+              return
+            fi
+
+            # Workflow files hamesha aapki apni rahein
+            git rm -rq --ignore-unmatch .github/workflows
+            git checkout "$BASE_SHA" -- .github/workflows
+
+            git commit -q -m "Merge Morphe $MB into $OB"
+            if ! git push origin "$OB"; then
+              echo "Push fail hua (branch protection ho sakta hai)." >> "$GITHUB_STEP_SUMMARY"
+              git reset -q --hard "origin/$OB"
+              return
+            fi
+            echo "Merge ho gaya." >> "$GITHUB_STEP_SUMMARY"
+
+            if gh workflow run "$RELEASE_WORKFLOW" --ref "$OB"; then
+              echo "Release workflow chalu kar diya ($OB)." >> "$GITHUB_STEP_SUMMARY"
+            else
+              echo "Release workflow chalu nahi hua. Release file mein workflow_dispatch hona chahiye." >> "$GITHUB_STEP_SUMMARY"
+            fi
+          }
+
+          sync_branch dev dev
+          sync_branch main main
+          exit 0
