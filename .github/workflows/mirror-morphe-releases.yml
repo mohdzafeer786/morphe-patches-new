@@ -1,0 +1,63 @@
+name: Mirror Morphe releases
+
+on:
+  schedule:
+    - cron: "15 * * * *"   # har ghante
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    env:
+      SRC: MorpheApp/morphe-patches
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Copy new releases
+        run: |
+          set +e
+          DST="${{ github.repository }}"
+
+          if ! gh api "repos/$SRC/releases?per_page=3" > rel.json; then
+            echo "Morphe releases fetch nahi hui, kal/agle ghante try hoga." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+
+          jq -c 'reverse | .[] | select(.draft == false)' rel.json | while read -r r; do
+            TAG=$(echo "$r" | jq -r .tag_name)
+            PRE=$(echo "$r" | jq -r .prerelease)
+            NEW="morphe-$TAG"
+
+            if gh release view "$NEW" --repo "$DST" > /dev/null 2>&1; then
+              continue
+            fi
+
+            rm -rf dl && mkdir dl
+            if ! gh release download "$TAG" --repo "$SRC" --pattern "*.mpp" --dir dl; then
+              echo "$TAG: download fail, skip" >> "$GITHUB_STEP_SUMMARY"
+              continue
+            fi
+            if [ -z "$(ls -A dl)" ]; then
+              echo "$TAG: .mpp file nahi mili, skip" >> "$GITHUB_STEP_SUMMARY"
+              continue
+            fi
+
+            {
+              echo "Auto-copied from https://github.com/$SRC/releases/tag/$TAG"
+              echo
+              echo "$r" | jq -r .body
+            } > notes.md
+
+            FLAG=""
+            [ "$PRE" = "true" ] && FLAG="--prerelease"
+
+            if gh release create "$NEW" dl/* --repo "$DST" \
+                 --title "Morphe $TAG" --notes-file notes.md $FLAG; then
+              echo "Naya release copy hua: $NEW" >> "$GITHUB_STEP_SUMMARY"
+            else
+              echo "$NEW: release banana fail, skip" >> "$GITHUB_STEP_SUMMARY"
+            fi
+          done
+          exit 0
