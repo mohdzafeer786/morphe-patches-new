@@ -10,8 +10,6 @@
         <string name="summary_key">First \'item\' text\nSecond \"item\" text</string>
 
     Good:
-        <string name="summary_key">"First 'item' text
-Second \"item\" text"</string>
 
 -->
 <resources>
@@ -397,83 +395,15 @@ Reports are public and are reviewed before a channel is added to a list. Removal
     <string name="morphe_aislist_submit_failed_rejected">AiSList rejected the report</string>
     <string name="morphe_aislist_submit_failed">Report failed, check your connection</string>
 
-    <string name="morphe_channel_screen_title">Channel page</string>
-    <string name="morphe_channel_screen_summary">Choose which components appear on channel page</string>
-    <string name="morphe_hide_channel_tab_title">Enable channel tab filter</string>
-    <string name="morphe_hide_channel_tab_filter_strings_title">Channel tab filter</string>
-    <string name="morphe_hide_channel_tab_filter_strings_summary">Enter the channel tab names to filter by, separated by new lines</string>
     <!-- 'Community' should be translated using the same localized wording YouTube displays for the button. -->
-    <string name="morphe_hide_community_button_title">Hide Community button</string>
     <!-- 'Join' should be translated using the same localized wording YouTube displays for the button. -->
-    <string name="morphe_hide_join_button_title">Hide Join button</string>
-    <string name="morphe_hide_links_preview_title">Hide links preview</string>
-    <string name="morphe_hide_links_preview_summary">Hides the clickable web links in the channel header</string>
-    <string name="morphe_hide_members_only_chip_title">Hide \'Members only\' chip</string>
-    <string name="morphe_hide_members_only_chip_summary">Hides the \'Members only\' chip in the channel filter bar and selects the \'Public\' chip</string>
-    <string name="morphe_hide_members_shelf_title">Hide members shelf</string>
-    <string name="morphe_hide_members_shelf_summary">Hides the list of channel members</string>
-    <string name="morphe_hide_posts_shelf_title">Hide posts shelf</string>
     <!-- 'Store' should be translated using the same localized wording YouTube displays for the button. -->
-    <string name="morphe_hide_store_button_title">Hide Store button</string>
 
-    <string name="morphe_explore_menu_screen_title">Explore menu</string>
-    <string name="morphe_explore_menu_screen_summary">Choose which components appear in the explore menu</string>
-    <string name="morphe_hide_courses_menu_title">Hide Courses menu</string>
-    <string name="morphe_hide_explore_button_title">Hide Explore button</string>
-    <string name="morphe_hide_fashion_menu_title">Hide \'Fashion &amp; Beauty\' menu</string>
-    <string name="morphe_hide_gaming_menu_title">Hide Gaming menu</string>
-    <string name="morphe_hide_hype_menu_title">Hide Hype menu</string>
-    <string name="morphe_hide_learning_menu_title">Hide Learning menu</string>
-    <string name="morphe_hide_live_menu_title">Hide Live menu</string>
-    <string name="morphe_hide_memberships_menu_title">Hide Memberships menu</string>
-    <string name="morphe_hide_movies_menu_title">Hide \'Movies &amp; TV\' menu</string>
-    <string name="morphe_hide_music_menu_title">Hide Music menu</string>
-    <string name="morphe_hide_news_menu_title">Hide News menu</string>
-    <string name="morphe_hide_playables_menu_title">Hide Playables menu</string>
-    <string name="morphe_hide_podcasts_menu_title">Hide Podcasts menu</string>
-    <string name="morphe_hide_shopping_menu_title">Hide Shopping menu</string>
-    <string name="morphe_hide_sports_menu_title">Hide Sports menu</string>
-    <string name="morphe_hide_youtube_premium_menu_title">Hide YouTube Premium menu</string>
-    <string name="morphe_hide_youtube_studio_menu_title">Hide YouTube Studio menu</string>
-    <string name="morphe_hide_youtube_music_menu_title">Hide YouTube Music menu</string>
-    <string name="morphe_hide_youtube_kids_menu_title">Hide YouTube Kids menu</string>
-    <string name="morphe_hide_youtube_create_menu_title">Hide YouTube Create menu</string>
-    <string name="morphe_hide_youtube_works_menu_title">Hide \'How YouTube works\' menu</string>
-    <string name="morphe_hide_privacy_tos_footer_title">Hide legal and privacy footers</string>
 
-    <string name="morphe_hide_filter_bar_screen_title">Filter bar</string>
-    <string name="morphe_hide_filter_bar_screen_summary">Choose where to hide the scrolling filter bar</string>
-    <string name="morphe_hide_filter_bar_in_comments_title">Hide in comments</string>
-    <string name="morphe_hide_filter_bar_in_feed_title">Hide in feeds</string>
-    <string name="morphe_hide_filter_bar_in_related_videos_title">Hide in related videos</string>
 
-    <string name="morphe_hide_keyword_content_screen_title">Keyword filter</string>
-    <string name="morphe_hide_keyword_content_screen_summary">Choose specific words or phrases to hide videos in feeds and search</string>
-    <string name="morphe_hide_keyword_content_comments_title">Hide comments by keywords</string>
     <string name="morphe_hide_keyword_content_posts_title">Hide posts by keywords</string>
-    <string name="morphe_hide_keyword_content_home_title">Hide Home videos by keywords</string>
-    <string name="morphe_hide_keyword_content_search_title">Hide search results by keywords</string>
-    <string name="morphe_hide_keyword_content_subscriptions_title">Hide Subscriptions videos by keywords</string>
-    <string name="morphe_hide_keyword_content_phrases_title">Keywords to hide</string>
-    <string name="morphe_hide_keyword_content_phrases_summary">"Enter keywords and phrases to hide, separated by new lines
-
-Keywords can be any text shown in video titles. @UserName keyword hides all content from specific creators"</string>
-    <string name="morphe_hide_keyword_content_about_summary">"Home / Subscriptions / Search / Comments / Posts are filtered to hide content that matches keyword phrases
-
-Limitations:
-• Some Shorts cannot be hidden by channel name
-• Some UI components may not be hidden"</string>
-    <string name="morphe_hide_keyword_content_about_whole_words_title">Match whole words</string>
     <!-- Translations must use a localized example. For languages that do not use spaces between words (Chinese, Japanese, etc.) the English AI example should be used since no localized examples exist. Or if using machine translations, or if nobody wants to think of a localized example, then the English 'ai' example should be left as-is. -->
-    <string name="morphe_hide_keyword_content_about_whole_words_summary">Surrounding a keyword/phrase with double-quotes will prevent partial matches of video titles and channel names&lt;br>&lt;br>For example,&lt;br>&lt;b>\"ai\"&lt;/b> will hide the video: &lt;b>How does AI work?&lt;/b>&lt;br>but will not hide: &lt;b>What does fair use mean?&lt;/b></string>
     <!-- Translations of this should not be longer than the original English text, otherwise the text can be clipped and not entirely shown. -->
-    <string name="morphe_hide_keyword_toast_invalid_length">Keyword is too short and requires quotes: %s</string>
-    <string name="morphe_hide_keyword_toast_invalid_broad">Keyword will hide all videos: %s</string>
-    <string name="morphe_hide_keyword_content_stats_hidden_breakdown">"• Home: %1$s
-• Subscriptions: %2$s
-• Search: %3$s
-• Comments: %4$s
-• Total: %5$s"</string>
 
     <string name="morphe_hide_videos_by_views_screen_title">View count filter</string>
     <string name="morphe_hide_videos_by_views_screen_summary">Hide videos in feeds and search that have too few or too many views</string>
@@ -510,11 +440,6 @@ Limitations:
     <!-- Translations of this should not be longer than the original English text, otherwise the text can be clipped and not entirely shown. -->
     <string name="morphe_hide_videos_by_duration_toast_broad">Duration filter will hide all videos</string>
 
-    <string name="morphe_hide_stats_category_title">Stats</string>
-    <string name="morphe_hide_stats_hidden_24h_title">Videos hidden, last 24 hours</string>
-    <string name="morphe_hide_stats_hidden_all_title">Videos hidden, all time</string>
-    <string name="morphe_hide_stats_hidden_24h_reset_title">Reset last 24 hours counter?</string>
-    <string name="morphe_hide_stats_hidden_all_reset_title">Reset all time counter?</string>
 
     <string name="morphe_post_buttons_screen_summary">Choose the layout of the buttons below the community posts and which buttons to hide</string>
     <string name="morphe_post_buttons_layout_title">Post buttons layout</string>
@@ -525,42 +450,18 @@ Limitations:
     <string name="morphe_hide_post_comments_preview_summary">Hides the preview of the comments below the posts</string>
     <string name="morphe_hide_post_share_button_summary">Download button of the post images is drawn next to the Share button, so it\'s hidden too</string>
 
-    <string name="morphe_hide_ask_gemini_button_title">Hide \'Ask Gemini\' button</string>
-    <string name="morphe_hide_ask_gemini_button_summary">Hides the \'Ask Gemini\' button at the bottom of the \'Ask about this video\' panel</string>
 
     <!-- layout.hide.autoplaypreview.hideAutoplayPreviewPatch -->
     <string name="morphe_hide_autoplay_preview_title">Hide autoplay preview</string>
     <string name="morphe_hide_autoplay_preview_summary">Hides the upcoming video preview in fullscreen before autoplay begins</string>
 
     <string name="morphe_hide_auto_generated_chapters_title">Hide auto-generated chapters</string>
-    <string name="morphe_hide_channel_bar_title">Hide channel bar</string>
-    <string name="morphe_hide_channel_watermark_title">Hide channel watermark</string>
     <string name="morphe_hide_chapters_button_title">Hide Chapters button</string>
-    <string name="morphe_hide_crowdfunding_box_title">Hide crowdfunding box</string>
-    <string name="morphe_hide_emergency_box_title">Hide emergency boxes</string>
     <string name="morphe_hide_in_this_video_button_title">Hide \'In this video\' button</string>
-    <string name="morphe_hide_info_panels_title">Hide info panels</string>
-    <string name="morphe_hide_info_panels_summary">Hides informational context panels, such as medical information</string>
     <!-- 'Live chat replay' should be translated using the same localized wording YouTube displays for the button.
           This button usually appears when in fullscreen for live-streamed videos after opening live chat. -->
-    <string name="morphe_hide_live_chat_replay_button_title">Hide \'Live chat replay\' button</string>
-    <string name="morphe_hide_live_chat_replay_button_summary">Hides the chat replay button in the fullscreen mode</string>
-    <string name="morphe_hide_medical_panels_title">Hide medical panels</string>
-    <string name="morphe_hide_player_gesture_hints_title">Hide player gesture hints</string>
     <!-- 'Pull up for precise seeking', 'Release to cancel' and '2x' should be translated using the same localized wording YouTube displays for the hints.
           These hints appear in the video player while dragging the seekbar or holding to speed up playback. -->
-    <string name="morphe_hide_player_gesture_hints_summary">Hides the hints shown during player gestures, such as \'Pull up for precise seeking\', \'Release to cancel\' and \'2x\'</string>
-    <string name="morphe_hide_subscribers_community_guidelines_title">Hide subscribers guidelines</string>
-    <string name="morphe_hide_sync_button_title">Hide \'Sync to video\' button</string>
-    <string name="morphe_hide_tap_and_hold_gradient_title">Hide tap and hold gradient</string>
-    <string name="morphe_hide_tap_and_hold_gradient_summary">Hides the player controls gradient when sliding your finger while holding to speed up</string>
-    <string name="morphe_hide_help_feedback_menu_summary">Hides the \'Help &amp; feedback\' menu when using the three-dot button, such as on the search results</string>
-    <string name="morphe_hide_handle_title">Hide handle</string>
-    <string name="morphe_hide_handle_summary">Hides your channel handle in the \'You\' tab</string>
-    <string name="morphe_hide_video_title_title">Hide video title</string>
-    <string name="morphe_hide_video_title_summary">Hides the video title in the fullscreen mode</string>
-    <string name="morphe_sanitize_video_subtitle_title">Sanitize video subtitle</string>
-    <string name="morphe_sanitize_video_subtitle_summary">Sanitizes phrases like \'#\', \'Fundraiser\', \'product(s)\', and \'Shop\' from video subtitle</string>
 
     <!-- layout.buttons.action.hideButtonsPatch -->
     <string name="morphe_action_buttons_screen_summary">Choose which action buttons appear in portrait and fullscreen modes</string>
@@ -633,42 +534,14 @@ Limitations:
     <string name="morphe_enhanced_ambient_mode_dim_duration_title">Dim duration</string>
     <string name="morphe_enhanced_ambient_mode_dim_duration_summary">How long the light stays dim after scrolling stops. With 0 only scrolling dims the light, and it comes back as soon as scrolling stops</string>
 
-    <string name="morphe_hide_comments_carousel_title">Enable comments carousel filter</string>
-    <string name="morphe_hide_comments_carousel_summary">"• Enter a keyword or full name (e.g., Ask, Community, Hype, Listen)
-• Hiding all items hides the entire comments section"</string>
-    <string name="morphe_hide_comments_carousel_filter_strings_title">Comments carousel filter</string>
-    <string name="morphe_hide_comments_carousel_filter_strings_summary">Enter the comments carousel names to filter by, separated by new lines</string>
-    <string name="morphe_hide_comments_ai_chat_summary_title">Hide AI chat summary</string>
-    <string name="morphe_hide_comments_channel_guidelines_title">Hide channel guidelines</string>
-    <string name="morphe_hide_comments_contexts_title">Hide context messages</string>
-    <string name="morphe_hide_comments_by_members_header_title">Hide \'Comments by members\' header</string>
-    <string name="morphe_hide_comments_section_title">Hide comments section</string>
-    <string name="morphe_hide_comments_section_in_home_feed_title">Hide comments section in Home feed</string>
-    <string name="morphe_hide_comments_create_a_short_button_title">Hide \'Create a Short\' button</string>
-    <string name="morphe_hide_comments_filter_bar_options_title">Hide filter bar options</string>
-    <string name="morphe_hide_comments_filter_bar_options_summary">Hides all filter bar options except \'Top\' and \'Newest\'</string>
-    <string name="morphe_hide_comments_gift_animation_and_cards_title">Hide gift animation and cards</string>
-    <string name="morphe_hide_comments_gift_button_title">Hide Gift button</string>
-    <string name="morphe_hide_comments_live_chat_donators_bar_title">Hide live chat donators bar</string>
-    <string name="morphe_hide_comments_live_chat_scroll_to_bottom_button_title">Hide live chat scroll to bottom button</string>
-    <string name="morphe_hide_comments_live_chat_tooltips_title">Hide live chat tooltips</string>
-    <string name="morphe_hide_comments_live_chat_tooltips_summary">Hides tooltip popups shown near the chat input bar, such as the subscriber-only chat notice</string>
-    <string name="morphe_hide_comments_menu_button_title">Hide Menu button</string>
-    <string name="morphe_hide_comments_menu_button_summary">Hides the 3-dot menu button of each comment</string>
     <string name="morphe_hide_comments_none_yet_title">Hide \'No comments yet\' preview</string>
-    <string name="morphe_hide_comments_preview_comment_title">Hide preview comment</string>
-    <string name="morphe_hide_comments_preview_comment_summary">Hides the comment preview under the video before opening the comments section</string>
-    <string name="morphe_hide_comments_preview_comment_hidden">Comment hidden by Morphe…</string>
     <string name="morphe_hide_comments_preview_comment_cards_title">Hide preview comment cards</string>
     <string name="morphe_hide_comments_preview_comment_cards_summary">Hides the sliding cards and page indicator displayed on the comments button</string>
     <string name="morphe_hide_comments_timed_reactions_title">Hide timed reactions</string>
     <string name="morphe_hide_comments_timed_reactions_summary">Hides the feature that allows users to react with emojis in the comments section and live chat</string>
-    <string name="morphe_hide_comments_top_fans_button_title">Hide \'Top fans\' button</string>
     <string name="morphe_hide_comments_topics_title">Hide \'Topics\'</string>
     <string name="morphe_hide_comments_topics_summary">Hides the \'Topics\' filter bar option and the \'Topic\' comment previews below the video</string>
     <string name="morphe_hide_comments_visit_the_community_section_title">Hide \'Visit the Community\' section</string>
-    <string name="morphe_sanitize_comments_highlighted_search_links_title">Sanitize highlighted search links</string>
-    <string name="morphe_sanitize_comments_highlighted_search_links_summary">Sanitizes highlighted search links, leaving only the original plain text</string>
 
     <!-- layout.hide.player.flyoutmenupanel.hidePlayerFlyoutMenuPatch -->
     <string name="morphe_hide_player_flyout_summary">Choose which components appear in the flyout menu</string>
@@ -725,34 +598,6 @@ To show the \'Audio Track\' menu, change \'Spoof video streams\' to any client e
     <string name="morphe_player_control_buttons_background_opacity_summary">Adjust the opacity of the background behind the player control buttons and the time bar (0 is invisible, 100 is solid)</string>
     <string name="morphe_hide_settings_button_title">Hide Settings button</string>
 
-    <string name="morphe_hide_description_components_screen_title">Video description</string>
-    <string name="morphe_hide_description_components_screen_summary">Choose which components appear in the video description</string>
-    <string name="morphe_hide_ai_generated_video_summary_section_title">Hide \'AI-generated video summary\' section</string>
-    <string name="morphe_hide_ask_section_title">Hide Ask section</string>
-    <string name="morphe_hide_attributes_section_title">Hide Attributes section</string>
-    <string name="morphe_hide_attributes_section_summary">Hides Featured places, Games, Music, and People mentioned sections</string>
-    <string name="morphe_hide_channel_links_section_title">Hide Channel links section</string>
-    <string name="morphe_hide_chapters_section_title">Hide Chapters section</string>
-    <string name="morphe_hide_corrections_section_title">Hide Corrections section</string>
-    <string name="morphe_hide_course_progress_section_title">Hide \'Course progress\' section</string>
-    <string name="morphe_hide_explore_section_title">Hide Explore section</string>
-    <string name="morphe_hide_explore_section_summary">Hides the Explore this course and Explore the podcast sections</string>
-    <string name="morphe_hide_explore_course_section_title">Hide \'Explore this course\' section</string>
-    <string name="morphe_hide_explore_podcast_section_title">Hide \'Explore the podcast\' section</string>
-    <string name="morphe_hide_featured_channels_section_title">Hide Featured channels section</string>
-    <string name="morphe_hide_featured_links_section_title">Hide Featured links section</string>
-    <string name="morphe_hide_featured_playlists_section_title">Hide Featured playlists section</string>
-    <string name="morphe_hide_featured_videos_section_title">Hide Featured videos section</string>
-    <string name="morphe_hide_hashtag_section_title">Hide Hashtag section</string>
-    <string name="morphe_hide_how_this_was_made_section_title">Hide \'How this was made\' section</string>
-    <string name="morphe_hide_hype_points_title">Hide Hype points</string>
-    <string name="morphe_hide_info_cards_section_title">Hide Info cards section</string>
-    <string name="morphe_hide_key_concepts_section_title">Hide \'Key Concepts\' section</string>
-    <string name="morphe_hide_quizzes_section_title">Hide Quizzes section</string>
-    <string name="morphe_hide_search_inside_this_video_section_title">Hide \'Search inside this video\' section</string>
-    <string name="morphe_hide_subscribe_button_title">Hide Subscribe button</string>
-    <string name="morphe_hide_transcript_section_title">Hide Transcript section</string>
-    <string name="morphe_hide_video_details_section_title">Hide \'Video details\' section</string>
 
     <!-- layout.snackbar.snackbarPatch -->
     <string name="morphe_snackbar_screen_title">Snackbar</string>
@@ -1316,57 +1161,28 @@ To fix this, turn on \'Spoof video streams\' and change the \'Default client\' t
     <string name="morphe_header_logo_entry_5">Custom</string>
 
     <!-- layout.buttons.action.hideVideoActionButtonsPatch -->
-    <string name="morphe_action_buttons_screen_summary">Choose which action buttons appear in portrait and fullscreen modes</string>
 
-    <string name="morphe_portrait_buttons">Portrait buttons</string>
-    <string name="morphe_disable_like_subscribe_glow_title">Disable Like and Subscribe glow</string>
-    <string name="morphe_disable_like_subscribe_glow_summary">Prevents the Like and Subscribe buttons from glowing when a creator mentions them</string>
     <!-- 'Ask' should be translated using the same localized wording YouTube displays for the button.
           This button usually appears if the user IP is from a specific region such as the USA or EU. -->
-    <string name="morphe_hide_ask_button_title">Hide Ask button</string>
-    <string name="morphe_hide_channel_profile_button_title">Hide channel and Subscribe button</string>
-    <string name="morphe_hide_channel_profile_button_summary">Hides the channel avatar and Subscribe button at the start of the action bar</string>
-    <string name="morphe_hide_channel_profile_subscribe_button_summary">Hides the Subscribe and Join buttons next to the channel avatar at the start of the action bar</string>
     <!-- 'Clip' should be translated using the same localized wording YouTube displays for the button. -->
-    <string name="morphe_hide_clip_button_title">Hide Clip button</string>
-    <string name="morphe_hide_clip_button_summary">This may not work for some user accounts</string>
     <!-- Button does not have any text and is only shown as an icon, and only when the video information area is collapsed to a compact state. -->
     <!-- 'Connect' should be translated using the same localized wording YouTube displays for the button. -->
-    <string name="morphe_hide_connect_button_title">Hide Connect button</string>
     <!-- 'Comments' should be translated using the same localized wording YouTube displays for the Comments button under a video. -->
     <string name="morphe_hide_disabled_comments_button_title">Hide disabled Comments button</string>
     <string name="morphe_hide_disabled_comments_button_summary">Hides the Comments button that does nothing, such as of the videos that cannot have comments</string>
     <!-- 'Download' should be translated using the same localized wording YouTube displays for the button. -->
-    <string name="morphe_hide_download_button_title">Hide Download button</string>
     <!-- 'Hype' should be translated using the same localized wording YouTube displays for the button.
           This button usually appears on videos uploaded by the logged-in user. -->
-    <string name="morphe_hide_hype_button_title">Hide Hype button</string>
-    <string name="morphe_hide_more_button_title">Hide More button</string>
     <!-- 'Promote' should be translated using the same localized wording YouTube displays for the button. -->
-    <string name="morphe_hide_promote_button_title">Hide Promote button</string>
     <!-- 'Remix' should be translated using the same localized wording YouTube displays for the button. -->
-    <string name="morphe_hide_remix_button_title">Hide Remix button</string>
     <!-- 'Report' should be translated using the same localized wording YouTube displays for the button.
           This button usually appears on live stream videos. -->
-    <string name="morphe_hide_report_button_title">Hide Report button</string>
     <!-- 'Save' should be translated using the same localized wording YouTube displays for the button. -->
-    <string name="morphe_hide_save_button_title">Hide Save button</string>
     <!-- 'Share' should be translated using the same localized wording YouTube displays for the button. -->
-    <string name="morphe_hide_share_button_title">Hide Share button</string>
     <!-- 'Shop' should be translated using the same localized wording YouTube displays for the button. -->
-    <string name="morphe_hide_shop_button_title">Hide Shop button</string>
     <!-- 'Stop ads' should be translated using the same localized wording YouTube displays for the button. -->
-    <string name="morphe_hide_stop_ads_button_title">Hide \'Stop ads\' button</string>
     <!-- 'Thanks' should be translated using the same localized wording YouTube displays for the button. -->
-    <string name="morphe_hide_thanks_button_title">Hide Thanks button</string>
 
-    <string name="morphe_fullscreen_buttons">Fullscreen buttons</string>
-    <string name="morphe_hide_quick_actions_live_chat_button_title">Hide \'Live chat\' button</string>
-    <string name="morphe_hide_quick_actions_mix_button_title">Hide Mix button</string>
-    <string name="morphe_hide_quick_actions_more_videos_button_title">Hide \'More videos\' button</string>
-    <string name="morphe_hide_quick_actions_playlist_button_title">Hide Playlist button</string>
-    <string name="morphe_quick_actions_top_margin_title">Quick actions top margin</string>
-    <string name="morphe_quick_actions_top_margin_summary">Set the top margin of the quick actions bar (0-32 dp)</string>
 
     <!-- layout.buttons.navigation.navigationBarPatch -->
     <string name="morphe_disable_auto_hide_navigation_bar_title">Disable auto-hiding navigation bar</string>
@@ -1425,18 +1241,7 @@ To access Settings, enable the Settings button via General → Toolbar → Show 
     <string name="morphe_you_button_account_switcher_summary">Long press the \'You\' button to open the account switcher</string>
 
     <!-- layout.buttons.overlay.hidePlayerOverlayButtonsPatch -->
-    <string name="morphe_overlay_buttons_screen_title">Overlay buttons</string>
-    <string name="morphe_overlay_buttons_screen_summary">Choose which buttons appear over the video player</string>
-    <string name="morphe_hide_autoplay_button_title">Hide Autoplay button</string>
     <!-- This button does not display any text, but 'Captions' should match the language used in 'morphe_hide_player_flyout_captions_title'. -->
-    <string name="morphe_hide_captions_button_title">Hide Captions button</string>
-    <string name="morphe_hide_collapse_button_title">Hide Collapse button</string>
-    <string name="morphe_hide_fullscreen_button_title">Hide Fullscreen button</string>
-    <string name="morphe_hide_player_control_buttons_background_title">Hide player controls background</string>
-    <string name="morphe_hide_player_control_buttons_background_summary">Hides the dark shading surrounding the video player controls</string>
-    <string name="morphe_hide_settings_button_title">Hide Settings button</string>
-    <string name="morphe_player_control_buttons_background_opacity_title">Control buttons background opacity</string>
-    <string name="morphe_player_control_buttons_background_opacity_summary">Adjust the opacity of the background behind the player control buttons and the time bar (0 is invisible, 100 is solid)</string>
 
     <!-- layout.captions.autoCaptionsPatch -->
     <string name="morphe_auto_captions_style_title">Auto captions visibility</string>
@@ -1593,19 +1398,6 @@ Videos are requested by a short prefix of the hashed video ID, so the server can
     <string name="morphe_dearrow_vote_upvoted">Vote submitted to DeArrow</string>
 
     <!-- layout.disableupdates.disableLayoutUpdatesPatch -->
-    <string name="morphe_disable_layout_updates_title">Disable layout updates</string>
-    <string name="morphe_disable_layout_updates_summary">Prevents the server from updating the app layout</string>
-    <string name="morphe_disable_layout_updates_user_dialog_message">"App layout reverts to the layout used when first installed.
-
-Some server-side layouts may not revert.
-
-Changes include:
-• Fullscreen video suggestions may be broken
-• Components in player flyout menu (or related settings) may not work
-• Music section of video description may not work
-• Player flyout menu items cannot be hidden
-• Rolling numbers are not animated
-• Account switch button may not appear on the Library tab"</string>
 
     <!-- layout.feedcards.feedCardLayoutPatch -->
     <string name="morphe_feed_card_layout_title">Feed card layout</string>
@@ -1701,22 +1493,8 @@ Settings → Playback (or Autoplay) → Autoplay next video"</string>
     <string name="morphe_reverse_playlist_autoplay_summary">Playlists autoplay from the last video to the first. Mixes are not reversed</string>
 
     <!-- interaction.autoplay.autoplayControlPatch -->
-    <string name="morphe_autoplay_control_title">Autoplay control</string>
-    <string name="morphe_autoplay_control_summary">Adds a player button and a rule for the next video. Playlists and queues go on, a Mix stops after a number of videos, a suggested video never plays. Tap the button for the next mode, tap and hold for the list</string>
-    <string name="morphe_autoplay_mode_title">Autoplay mode</string>
-    <string name="morphe_autoplay_mode_entry_1">Auto</string>
-    <string name="morphe_autoplay_mode_entry_2">Single</string>
-    <string name="morphe_autoplay_mode_entry_3">Off</string>
-    <string name="morphe_autoplay_mix_stop_after_title">Mix length</string>
-    <string name="morphe_autoplay_mix_stop_after_summary">In mode Auto, a Mix stops after this many videos. 0 = no limit</string>
-    <string name="morphe_autoplay_mix_length">Mix: %s videos</string>
-    <string name="morphe_autoplay_mix_no_limit">Mix: no limit</string>
 
     <!-- interaction.continuewatching.disableContinueWatchingPromptPatch -->
-    <string name="morphe_continue_watching_prompt_title">\'Continue watching?\' prompt</string>
-    <string name="morphe_continue_watching_prompt_entry_1">Default</string>
-    <string name="morphe_continue_watching_prompt_entry_2">Disabled</string>
-    <string name="morphe_continue_watching_prompt_entry_3">Disabled, always show the autoplay countdown</string>
 
     <!-- layout.player.fullscreen.exitFullscreenPatch -->
     <string name="morphe_exit_fullscreen_title">Exit fullscreen mode on video end</string>
@@ -1850,334 +1628,49 @@ Automotive layout
     <string name="morphe_change_form_factor_car_display_hide_navigation_bar_delay_summary">How long the navigation bar stays after it is shown or touched</string>
 
     <!-- layout.hide.ambientmode.ambientModePatch -->
-    <string name="morphe_ambient_mode_screen_title">Ambient mode</string>
-    <string name="morphe_ambient_mode_screen_summary">Manage Ambient mode visibility and power restrictions</string>
-    <string name="morphe_bypass_ambient_mode_restrictions_title">Bypass Ambient mode restrictions</string>
-    <string name="morphe_bypass_ambient_mode_restrictions_summary">Allows Ambient mode to stay active in battery saver mode</string>
-    <string name="morphe_disable_ambient_mode_title">Disable Ambient mode</string>
-    <string name="morphe_disable_fullscreen_ambient_mode_title">Disable Ambient mode in fullscreen</string>
-    <string name="morphe_enhanced_ambient_mode_title">Enhanced Ambient mode</string>
-    <string name="morphe_enhanced_ambient_mode_summary">Lights the whole watch page and black bars with the video, in place of Ambient mode</string>
-    <string name="morphe_enhanced_ambient_mode_blur_title">Light blur</string>
-    <string name="morphe_enhanced_ambient_mode_blur_summary">How much the light next to the video is blurred. With 0 it keeps the shapes of the video</string>
-    <string name="morphe_enhanced_ambient_mode_dim_duration_title">Dim duration</string>
-    <string name="morphe_enhanced_ambient_mode_dim_duration_summary">How long the light stays dim after scrolling stops. With 0 only scrolling dims the light, and it comes back as soon as scrolling stops</string>
-    <string name="morphe_enhanced_ambient_mode_dim_while_scrolling_title">Dim while scrolling</string>
-    <string name="morphe_enhanced_ambient_mode_dim_while_scrolling_summary">Dims the light while the page is scrolled or touched</string>
-    <string name="morphe_enhanced_ambient_mode_readable_text_title">Keep text readable</string>
-    <string name="morphe_enhanced_ambient_mode_readable_text_summary">Dims the light on bright videos so the text on the page stays readable</string>
-    <string name="morphe_enhanced_ambient_mode_smoothing_title">Light smoothing</string>
-    <string name="morphe_enhanced_ambient_mode_smoothing_summary">How long the light takes to follow the video. With 0 it follows the video closely</string>
-    <string name="morphe_enhanced_ambient_mode_strength_title">Light strength</string>
-    <string name="morphe_enhanced_ambient_mode_strength_summary">How strong the light is on the watch page and the black bars</string>
 
     <!-- layout.hide.autoplaypreview.hideAutoplayPreviewPatch -->
-    <string name="morphe_hide_autoplay_preview_title">Hide autoplay preview</string>
-    <string name="morphe_hide_autoplay_preview_summary">Hides the upcoming video preview in fullscreen before autoplay begins</string>
 
     <!-- layout.hide.endscreencards.hideEndScreenCardsPatch -->
     <string name="morphe_hide_end_screen_cards_title">Hide end screen cards</string>
 
     <!-- layout.hide.endscreensuggestedvideo.hideEndScreenSuggestedVideoPatch -->
-    <string name="morphe_hide_end_screen_suggested_video_title">Hide end screen suggested video</string>
-    <string name="morphe_hide_end_screen_suggested_video_summary">"Hides the suggested video overlay that appears after the video ends
-
-This setting only works if autoplay is turned off. You can change it in YouTube:
-Settings → Playback (or Autoplay) → Autoplay next video"</string>
 
     <!-- layout.hide.general.hideLayoutComponentsPatch -->
-    <string name="morphe_hide_account_menu_title">Enable Library / You bottom menu filter</string>
-    <string name="morphe_hide_account_menu_badges_title">Hide Badges</string>
-    <string name="morphe_hide_account_menu_downloads_title">Hide Downloads</string>
-    <string name="morphe_hide_account_menu_filter_strings_title">Library / You bottom menu filter</string>
-    <string name="morphe_hide_account_menu_filter_strings_summary">Enter the Library / You bottom menu names to filter by, separated by new lines</string>
-    <string name="morphe_hide_account_menu_liked_videos_title">Hide \'Liked videos\'</string>
-    <string name="morphe_hide_account_menu_privacy_tos_footer_title">Hide \'Privacy Policy\' \'Terms of Service\' footer</string>
-    <string name="morphe_hide_account_menu_watch_later_title">Hide \'Watch later\'</string>
-    <string name="morphe_hide_album_cards_title">Hide album cards</string>
-    <string name="morphe_hide_album_cards_summary">Hides the album cards under the artist description</string>
-    <string name="morphe_hide_artist_cards_title">Hide artist cards</string>
-    <string name="morphe_hide_artist_cards_summary">Hides the artist card at the top of the search results</string>
-    <string name="morphe_hide_ask_gemini_button_title">Hide \'Ask Gemini\' button</string>
-    <string name="morphe_hide_ask_gemini_button_summary">Hides the \'Ask Gemini\' button at the bottom of the \'Ask about this video\' panel</string>
-    <string name="morphe_hide_auto_generated_chapters_title">Hide auto-generated chapters</string>
-    <string name="morphe_hide_channel_bar_title">Hide channel bar</string>
-    <string name="morphe_hide_channel_buttons_title">Hide channel buttons</string>
-    <string name="morphe_hide_channel_buttons_summary">Hides buttons such as Subscribe, View Channel, Community, and YouTube Music from channel profiles in search results</string>
-    <string name="morphe_hide_channel_watermark_title">Hide channel watermark</string>
-    <string name="morphe_hide_chapters_button_title">Hide Chapters button</string>
-    <string name="morphe_hide_community_posts_title">Hide community posts</string>
-    <string name="morphe_hide_compact_banner_title">Hide compact banners</string>
-    <string name="morphe_hide_compact_banner_summary">Hides compact banners and spacing between some components</string>
-    <string name="morphe_hide_crowdfunding_box_title">Hide crowdfunding box</string>
-    <string name="morphe_hide_emergency_box_title">Hide emergency boxes</string>
-    <string name="morphe_hide_expandable_card_title">Expandable cards under videos</string>
-    <string name="morphe_hide_expandable_card_entry_1">Show all</string>
-    <string name="morphe_hide_expandable_card_entry_2">Hide summary card only</string>
-    <string name="morphe_hide_expandable_card_entry_3">Hide all</string>
-    <string name="morphe_hide_feed_flyout_menu_title">Enable feed flyout menu filter</string>
-    <string name="morphe_hide_feed_flyout_menu_filter_strings_title">Feed flyout menu filter</string>
-    <string name="morphe_hide_feed_flyout_menu_filter_strings_summary">Enter the flyout menu names to filter by, separated by new lines</string>
-    <string name="morphe_hide_floating_microphone_button_title">Hide floating microphone button</string>
-    <string name="morphe_hide_floating_microphone_button_summary">Hides floating microphone button in the lower-right corner of search suggestions screen</string>
-    <string name="morphe_hide_get_premium_button_title">Hide \'Get Premium\' button</string>
-    <string name="morphe_hide_handle_title">Hide handle</string>
-    <string name="morphe_hide_handle_summary">Hides your channel handle in the \'You\' tab</string>
-    <string name="morphe_hide_help_feedback_menu_summary">Hides the \'Help &amp; feedback\' menu when using the three-dot button, such as on the search results</string>
-    <string name="morphe_hide_history_shelf_title">Hide History shelf</string>
-    <string name="morphe_hide_horizontal_shelves_summary">Hides horizontal shelves such as Breaking news, Community posts you may like, Continue watching, Explore more channels, Explore more topics, For You, Latest videos, Most relevant, Posts from Creator\'s Community, Shopping, and Watch it again</string>
-    <string name="morphe_hide_image_shelf_title">Hide image shelf</string>
-    <string name="morphe_hide_image_shelf_summary">Hides image shelves in search results</string>
-    <string name="morphe_hide_in_this_video_button_title">Hide \'In this video\' button</string>
-    <string name="morphe_hide_info_panels_title">Hide info panels</string>
-    <string name="morphe_hide_info_panels_summary">Hides informational context panels, such as medical information</string>
     <!-- 'Invite others to message' should be translated using the same localized wording YouTube displays
           for the card in the Messages section at the top of the Notifications tab. -->
-    <string name="morphe_hide_invite_to_message_card_title">Hide \'Invite others to message\' card</string>
-    <string name="morphe_hide_invite_to_message_card_summary">Hides the invite card shown in the Notifications tab Messages section</string>
     <!-- 'Latest videos' should be translated using the same localized wording YouTube displays for the button.
           This button usually appears in the Home feed for refreshing the feed. -->
-    <string name="morphe_hide_latest_videos_button_title">Hide \'Latest videos\' button</string>
-    <string name="morphe_hide_latest_videos_button_summary">Hides the blue \'Latest videos\' banner that appears at the top of the Home feed</string>
-    <string name="morphe_hide_live_streams_title">Hide live streams</string>
-    <string name="morphe_hide_live_streams_summary">Hides videos that are live now in the home feed and search results</string>
-    <string name="morphe_hide_medical_panels_title">Hide medical panels</string>
-    <string name="morphe_hide_mix_playlists_title">Hide mix playlists</string>
-    <string name="morphe_hide_movies_section_title">Hide movies section</string>
     <!-- 'Notifications' should be translated using the same localized wording YouTube displays for the menu item. -->
-    <string name="morphe_hide_notifications_menu_header_title">Hide Notifications menu header</string>
-    <string name="morphe_hide_notifications_menu_header_summary">Hides the Notifications menu header when clicking the bell button</string>
     <!-- 'Notify me' should be translated using the same localized wording YouTube displays for the button.
           This button usually appears in the Subscriptions feed for future live streams or unreleased videos. -->
-    <string name="morphe_hide_notify_me_button_title">Hide \'Notify me\' button</string>
-    <string name="morphe_hide_notify_me_button_summary">Hides the reminder button for scheduled live streams and Premieres</string>
-    <string name="morphe_hide_playables_title">Hide Playables</string>
-    <string name="morphe_hide_playables_summary">Hides the feature that allows you to play games</string>
-    <string name="morphe_hide_player_gesture_hints_title">Hide player gesture hints</string>
     <!-- 'Pull up for precise seeking', 'Release to cancel' and '2x' should be translated using the same localized wording YouTube displays for the hints.
           These hints appear in the video player while dragging the seekbar or holding to speed up playback. -->
-    <string name="morphe_hide_player_gesture_hints_summary">Hides the hints shown during player gestures, such as \'Pull up for precise seeking\', \'Release to cancel\' and \'2x\'</string>
-    <string name="morphe_hide_search_term_thumbnails_title">Hide search term thumbnails</string>
-    <string name="morphe_hide_search_term_thumbnails_summary">Hides the thumbnail previews in the search autocomplete list</string>
     <!-- 'Show more' should be translated using the same localized wording YouTube displays for the button.
           This button usually appears when searching for a YouTube creator. -->
-    <string name="morphe_hide_show_more_button_title">Hide \'Show more\' button</string>
-    <string name="morphe_hide_show_more_button_summary">Hides the expand button under videos in the search results</string>
-    <string name="morphe_hide_subscribed_channels_bar_title">Hide subscribed channels bar</string>
-    <string name="morphe_hide_subscribed_channels_bar_names_title">Hide subscribed channel names</string>
-    <string name="morphe_hide_subscribed_channels_bar_names_summary">Hides the channel names in subscribed channels bar</string>
-    <string name="morphe_hide_subscribers_community_guidelines_title">Hide subscribers guidelines</string>
-    <string name="morphe_hide_surveys_title">Hide surveys</string>
-    <string name="morphe_hide_surveys_summary">Hide surveys and nudges about feed recommendation accuracy</string>
-    <string name="morphe_hide_sync_button_title">Hide \'Sync to video\' button</string>
-    <string name="morphe_hide_tap_and_hold_gradient_title">Hide tap and hold gradient</string>
-    <string name="morphe_hide_tap_and_hold_gradient_summary">Hides the player controls gradient when sliding your finger while holding to speed up</string>
-    <string name="morphe_hide_ticket_shelf_title">Hide ticket shelf</string>
     <!-- 'Unavailable videos are hidden' should be translated using the same localized wording YouTube displays for the banner in playlists. -->
-    <string name="morphe_hide_unavailable_videos_hidden_banner_title">Hide \'Unavailable videos are hidden\' banner</string>
-    <string name="morphe_hide_unavailable_videos_hidden_banner_summary">Hides the \'Unavailable videos are hidden\' banner in playlists</string>
-    <string name="morphe_hide_upload_time_title">Hide upload time</string>
     <!-- Translations should match the language used in 'morphe_hide_view_count_summary'. -->
-    <string name="morphe_hide_upload_time_summary">"Limitations:
-• Shorts shelves may still show upload times
-• Does not work with automotive layout"</string>
     <!-- 'Auto-dubbed', 'Earns commission', 'Hyped', 'New', 'People also watched' and 'You might also like' should be translated using the same localized wording YouTube displays for the label. -->
-    <string name="morphe_hide_video_labels_title">Hide video labels</string>
-    <string name="morphe_hide_video_labels_summary">Hides labels like \'Auto-dubbed\' / \'Dubbed\', \'Earns commission\', \'Hyped\', \'New\', \'People also watched\', \'product(s)\' and \'You might also like\'</string>
-    <string name="morphe_hide_video_thumbnail_title">Hide video thumbnail</string>
-    <string name="morphe_hide_video_title_title">Hide video title</string>
-    <string name="morphe_hide_video_title_summary">Hides the video title in the fullscreen mode</string>
-    <string name="morphe_hide_view_count_title">Hide view count</string>
     <!-- Translations should match the language used in 'morphe_hide_upload_time_summary'. -->
-    <string name="morphe_hide_view_count_summary">"Limitations:
-• Shorts shelves may still show view counts
-• Does not work with automotive layout"</string>
-    <string name="morphe_hide_web_search_results_title">Hide web search results</string>
-    <string name="morphe_hide_web_search_results_summary">Hides \'Result from the web\' section from search results</string>
-    <string name="morphe_hide_you_may_like_section_title">Hide \'You may like\' section</string>
     <!-- https://logos.fandom.com/wiki/YouTube/Yoodles -->
-    <string name="morphe_hide_youtube_doodles_title">Hide YouTube Doodles</string>
-    <string name="morphe_hide_youtube_doodles_summary">Hides seasonal and event-based animations on the YouTube logo</string>
-    <string name="morphe_hide_youtube_doodles_user_dialog_message">Showing YouTube Doodles may prevent custom headers from displaying</string>
-    <string name="morphe_sanitize_video_subtitle_title">Sanitize video subtitle</string>
-    <string name="morphe_sanitize_video_subtitle_summary">Sanitizes phrases like \'#\', \'Fundraiser\', \'product(s)\', and \'Shop\' from video subtitle</string>
 
-    <string name="morphe_channel_screen_title">Channel page</string>
-    <string name="morphe_channel_screen_summary">Choose which components appear on channel page</string>
-    <string name="morphe_hide_channel_tab_title">Enable channel tab filter</string>
-    <string name="morphe_hide_channel_tab_filter_strings_title">Channel tab filter</string>
-    <string name="morphe_hide_channel_tab_filter_strings_summary">Enter the channel tab names to filter by, separated by new lines</string>
     <!-- 'Community' should be translated using the same localized wording YouTube displays for the button. -->
-    <string name="morphe_hide_community_button_title">Hide Community button</string>
     <!-- 'Join' should be translated using the same localized wording YouTube displays for the button. -->
-    <string name="morphe_hide_join_button_title">Hide Join button</string>
-    <string name="morphe_hide_links_preview_title">Hide links preview</string>
-    <string name="morphe_hide_links_preview_summary">Hides the clickable web links in the channel header</string>
-    <string name="morphe_hide_members_only_chip_title">Hide \'Members only\' chip</string>
-    <string name="morphe_hide_members_only_chip_summary">Hides the \'Members only\' chip in the channel filter bar and selects the \'Public\' chip</string>
-    <string name="morphe_hide_members_shelf_title">Hide members shelf</string>
-    <string name="morphe_hide_members_shelf_summary">Hides the list of channel members</string>
-    <string name="morphe_hide_posts_shelf_title">Hide posts shelf</string>
     <!-- 'Store' should be translated using the same localized wording YouTube displays for the button. -->
-    <string name="morphe_hide_store_button_title">Hide Store button</string>
 
     <string name="morphe_disable_comment_replies_collapse_title">Disable collapsing of replies</string>
     <string name="morphe_disable_comment_replies_collapse_summary">Tapping a comment does not collapse its replies or open them on their own page, and tapping a reply does not shorten it</string>
-    <string name="morphe_hide_comments_by_members_header_title">Hide \'Comments by members\' header</string>
-    <string name="morphe_hide_comments_carousel_title">Enable comments carousel filter</string>
-    <string name="morphe_hide_comments_carousel_summary">"• Enter a keyword or full name (e.g., Ask, Community, Hype, Listen)
-• Hiding all items hides the entire comments section"</string>
-    <string name="morphe_hide_comments_carousel_filter_strings_title">Comments carousel filter</string>
-    <string name="morphe_hide_comments_carousel_filter_strings_summary">Enter the comments carousel names to filter by, separated by new lines</string>
-    <string name="morphe_hide_comments_channel_guidelines_title">Hide channel guidelines</string>
-    <string name="morphe_hide_comments_contexts_title">Hide context messages</string>
-    <string name="morphe_hide_comments_create_a_short_button_title">Hide \'Create a Short\' button</string>
-    <string name="morphe_hide_comments_filter_bar_options_title">Hide filter bar options</string>
-    <string name="morphe_hide_comments_filter_bar_options_summary">Hides all filter bar options except \'Top\' and \'Newest\'</string>
-    <string name="morphe_hide_comments_menu_button_title">Hide Menu button</string>
-    <string name="morphe_hide_comments_menu_button_summary">Hides the 3-dot menu button of each comment</string>
-    <string name="morphe_hide_comments_none_yet_title">Hide \'No comments yet\' preview</string>
-    <string name="morphe_hide_comments_preview_comment_title">Hide preview comment</string>
-    <string name="morphe_hide_comments_preview_comment_summary">Hides the comment preview under the video before opening the comments section</string>
-    <string name="morphe_hide_comments_preview_comment_cards_title">Hide preview comment cards</string>
-    <string name="morphe_hide_comments_preview_comment_cards_summary">Hides the sliding cards and page indicator displayed on the comments button</string>
-    <string name="morphe_hide_comments_preview_comment_hidden">Comment hidden by Morphe…</string>
-    <string name="morphe_hide_comments_section_title">Hide comments section</string>
-    <string name="morphe_hide_comments_section_in_home_feed_title">Hide comments section in Home feed</string>
-    <string name="morphe_hide_comments_topics_title">Hide \'Topics\'</string>
-    <string name="morphe_hide_comments_topics_summary">Hides the \'Topics\' filter bar option and the \'Topic\' comment previews below the video</string>
-    <string name="morphe_hide_comments_visit_the_community_section_title">Hide \'Visit the Community\' section</string>
-    <string name="morphe_sanitize_comments_highlighted_search_links_title">Sanitize highlighted search links</string>
-    <string name="morphe_sanitize_comments_highlighted_search_links_summary">Sanitizes highlighted search links, leaving only the original plain text</string>
 
-    <string name="morphe_explore_menu_screen_title">Explore menu</string>
-    <string name="morphe_explore_menu_screen_summary">Choose which components appear in the explore menu</string>
-    <string name="morphe_hide_courses_menu_title">Hide Courses menu</string>
-    <string name="morphe_hide_explore_button_title">Hide Explore button</string>
-    <string name="morphe_hide_fashion_menu_title">Hide \'Fashion &amp; Beauty\' menu</string>
-    <string name="morphe_hide_gaming_menu_title">Hide Gaming menu</string>
-    <string name="morphe_hide_hype_menu_title">Hide Hype menu</string>
-    <string name="morphe_hide_learning_menu_title">Hide Learning menu</string>
-    <string name="morphe_hide_live_menu_title">Hide Live menu</string>
-    <string name="morphe_hide_memberships_menu_title">Hide Memberships menu</string>
-    <string name="morphe_hide_movies_menu_title">Hide \'Movies &amp; TV\' menu</string>
-    <string name="morphe_hide_music_menu_title">Hide Music menu</string>
-    <string name="morphe_hide_news_menu_title">Hide News menu</string>
-    <string name="morphe_hide_playables_menu_title">Hide Playables menu</string>
-    <string name="morphe_hide_podcasts_menu_title">Hide Podcasts menu</string>
-    <string name="morphe_hide_privacy_tos_footer_title">Hide legal and privacy footers</string>
-    <string name="morphe_hide_shopping_menu_title">Hide Shopping menu</string>
-    <string name="morphe_hide_sports_menu_title">Hide Sports menu</string>
-    <string name="morphe_hide_youtube_create_menu_title">Hide YouTube Create menu</string>
-    <string name="morphe_hide_youtube_kids_menu_title">Hide YouTube Kids menu</string>
-    <string name="morphe_hide_youtube_music_menu_title">Hide YouTube Music menu</string>
-    <string name="morphe_hide_youtube_premium_menu_title">Hide YouTube Premium menu</string>
-    <string name="morphe_hide_youtube_studio_menu_title">Hide YouTube Studio menu</string>
-    <string name="morphe_hide_youtube_works_menu_title">Hide \'How YouTube works\' menu</string>
 
-    <string name="morphe_hide_description_components_screen_title">Video description</string>
-    <string name="morphe_hide_description_components_screen_summary">Choose which components appear in the video description</string>
-    <string name="morphe_hide_ai_generated_video_summary_section_title">Hide \'AI-generated video summary\' section</string>
-    <string name="morphe_hide_ask_section_title">Hide Ask section</string>
-    <string name="morphe_hide_attributes_section_title">Hide Attributes section</string>
-    <string name="morphe_hide_attributes_section_summary">Hides Featured places, Games, Music, and People mentioned sections</string>
-    <string name="morphe_hide_channel_links_section_title">Hide Channel links section</string>
-    <string name="morphe_hide_chapters_section_title">Hide Chapters section</string>
-    <string name="morphe_hide_corrections_section_title">Hide Corrections section</string>
-    <string name="morphe_hide_course_progress_section_title">Hide \'Course progress\' section</string>
-    <string name="morphe_hide_explore_course_section_title">Hide \'Explore this course\' section</string>
-    <string name="morphe_hide_explore_podcast_section_title">Hide \'Explore the podcast\' section</string>
-    <string name="morphe_hide_explore_section_title">Hide Explore section</string>
-    <string name="morphe_hide_explore_section_summary">Hides the Explore this course and Explore the podcast sections</string>
-    <string name="morphe_hide_featured_channels_section_title">Hide Featured channels section</string>
-    <string name="morphe_hide_featured_links_section_title">Hide Featured links section</string>
-    <string name="morphe_hide_featured_playlists_section_title">Hide Featured playlists section</string>
-    <string name="morphe_hide_featured_videos_section_title">Hide Featured videos section</string>
-    <string name="morphe_hide_hashtag_section_title">Hide Hashtag section</string>
-    <string name="morphe_hide_how_this_was_made_section_title">Hide \'How this was made\' section</string>
-    <string name="morphe_hide_hype_points_title">Hide Hype points</string>
-    <string name="morphe_hide_info_cards_section_title">Hide Info cards section</string>
-    <string name="morphe_hide_key_concepts_section_title">Hide \'Key Concepts\' section</string>
-    <string name="morphe_hide_quizzes_section_title">Hide Quizzes section</string>
-    <string name="morphe_hide_search_inside_this_video_section_title">Hide \'Search inside this video\' section</string>
-    <string name="morphe_hide_subscribe_button_title">Hide Subscribe button</string>
-    <string name="morphe_hide_transcript_section_title">Hide Transcript section</string>
-    <string name="morphe_hide_video_details_section_title">Hide \'Video details\' section</string>
 
-    <string name="morphe_hide_filter_bar_screen_title">Filter bar</string>
-    <string name="morphe_hide_filter_bar_screen_summary">Choose where to hide the scrolling filter bar</string>
-    <string name="morphe_hide_filter_bar_in_comments_title">Hide in comments</string>
-    <string name="morphe_hide_filter_bar_in_feed_title">Hide in feeds</string>
-    <string name="morphe_hide_filter_bar_in_related_videos_title">Hide in related videos</string>
 
-    <string name="morphe_hide_keyword_content_screen_title">Keyword filter</string>
-    <string name="morphe_hide_keyword_content_screen_summary">Choose specific words or phrases to hide videos in feeds and search</string>
-    <string name="morphe_hide_keyword_content_about_summary">"Home / Subscriptions / Search / Comments / Posts are filtered to hide content that matches keyword phrases
-
-Limitations:
-• Some Shorts cannot be hidden by channel name
-• Some UI components may not be hidden"</string>
-    <string name="morphe_hide_keyword_content_about_whole_words_title">Match whole words</string>
     <!-- Translations must use a localized example. For languages that do not use spaces between words (Chinese, Japanese, etc.) the English AI example should be used since no localized examples exist. Or if using machine translations, or if nobody wants to think of a localized example, then the English 'ai' example should be left as-is. -->
-    <string name="morphe_hide_keyword_content_about_whole_words_summary">Surrounding a keyword/phrase with double-quotes will prevent partial matches of video titles and channel names&lt;br>&lt;br>For example,&lt;br>&lt;b>\"ai\"&lt;/b> will hide the video: &lt;b>How does AI work?&lt;/b>&lt;br>but will not hide: &lt;b>What does fair use mean?&lt;/b></string>
-    <string name="morphe_hide_keyword_content_comments_title">Hide comments by keywords</string>
-    <string name="morphe_hide_keyword_content_home_title">Hide Home videos by keywords</string>
-    <string name="morphe_hide_keyword_content_phrases_title">Keywords to hide</string>
-    <string name="morphe_hide_keyword_content_phrases_summary">"Enter keywords and phrases to hide, separated by new lines
-
-Keywords can be any text shown in video titles. @UserName keyword hides all content from specific creators"</string>
-    <string name="morphe_hide_keyword_content_posts_title">Hide posts by keywords</string>
-    <string name="morphe_hide_keyword_content_search_title">Hide search results by keywords</string>
-    <string name="morphe_hide_keyword_content_stats_hidden_breakdown">"• Home: %1$s
-• Subscriptions: %2$s
-• Search: %3$s
-• Comments: %4$s
-• Total: %5$s"</string>
-    <string name="morphe_hide_keyword_content_subscriptions_title">Hide Subscriptions videos by keywords</string>
-    <string name="morphe_hide_keyword_toast_invalid_broad">Keyword will hide all videos: %s</string>
     <!-- Translations of this should not be longer than the original English text, otherwise the text can be clipped and not entirely shown. -->
-    <string name="morphe_hide_keyword_toast_invalid_length">Keyword is too short and requires quotes: %s</string>
 
-    <string name="morphe_hide_stats_category_title">Stats</string>
-    <string name="morphe_hide_stats_hidden_24h_title">Videos hidden, last 24 hours</string>
-    <string name="morphe_hide_stats_hidden_24h_reset_title">Reset last 24 hours counter?</string>
-    <string name="morphe_hide_stats_hidden_all_title">Videos hidden, all time</string>
-    <string name="morphe_hide_stats_hidden_all_reset_title">Reset all time counter?</string>
 
-    <string name="morphe_hide_videos_by_duration_screen_title">Duration filter</string>
-    <string name="morphe_hide_videos_by_duration_screen_summary">Hide videos in feeds and search that are too short or too long</string>
-    <string name="morphe_hide_videos_by_duration_about_summary">"Home / Subscriptions / Search are filtered to hide videos by their duration
-
-Limitations:
-• Live streams, Shorts, playlists and mixes are not hidden
-• Videos with an unknown duration are not hidden"</string>
-    <string name="morphe_hide_videos_by_duration_home_title">Hide Home videos by duration</string>
-    <string name="morphe_hide_videos_by_duration_maximum_title">Maximum duration (minutes)</string>
-    <string name="morphe_hide_videos_by_duration_maximum_summary">Videos longer than this are hidden. 0 = no maximum</string>
-    <string name="morphe_hide_videos_by_duration_minimum_title">Minimum duration (minutes)</string>
-    <string name="morphe_hide_videos_by_duration_minimum_summary">Videos shorter than this are hidden. 0 = no minimum</string>
-    <string name="morphe_hide_videos_by_duration_search_title">Hide search results by duration</string>
-    <string name="morphe_hide_videos_by_duration_subscriptions_title">Hide Subscriptions videos by duration</string>
     <!-- Translations of this should not be longer than the original English text, otherwise the text can be clipped and not entirely shown. -->
-    <string name="morphe_hide_videos_by_duration_toast_broad">Duration filter will hide all videos</string>
 
-    <string name="morphe_hide_videos_by_views_screen_title">View count filter</string>
-    <string name="morphe_hide_videos_by_views_screen_summary">Hide videos in feeds and search that have too few or too many views</string>
-    <string name="morphe_hide_videos_by_views_about_summary">"Home / Subscriptions / Search are filtered to hide videos and Shorts by their view count
-
-Limitations:
-• YouTube rounds view counts, so 1.2K views is counted as 1200 views
-• Live streams are not hidden
-• A hidden Short can leave an empty space in a Shorts shelf"</string>
-    <string name="morphe_hide_videos_by_views_home_title">Hide Home videos by views</string>
-    <string name="morphe_hide_videos_by_views_maximum_title">Maximum views</string>
-    <string name="morphe_hide_videos_by_views_maximum_summary">Videos with more views are hidden. 0 = no maximum</string>
-    <string name="morphe_hide_videos_by_views_minimum_title">Minimum views</string>
-    <string name="morphe_hide_videos_by_views_minimum_summary">Videos with fewer views are hidden. 0 = no minimum</string>
-    <string name="morphe_hide_videos_by_views_search_title">Hide search results by views</string>
-    <string name="morphe_hide_videos_by_views_subscriptions_title">Hide Subscriptions videos by views</string>
     <!-- Translations of this should not be longer than the original English text, otherwise the text can be clipped and not entirely shown. -->
-    <string name="morphe_hide_videos_by_views_toast_broad">View count filter will hide all videos</string>
 
     <string name="morphe_live_chat_screen_title">Live chat</string>
     <string name="morphe_live_chat_screen_summary">Choose which components appear in the live chat</string>
@@ -2187,8 +1680,6 @@ Limitations:
     <string name="morphe_hide_live_chat_gift_button_title">Hide Gift button</string>
     <!-- 'Live chat replay' should be translated using the same localized wording YouTube displays for the button.
           This button usually appears when in fullscreen for live-streamed videos after opening live chat. -->
-    <string name="morphe_hide_live_chat_replay_button_title">Hide \'Live chat replay\' button</string>
-    <string name="morphe_hide_live_chat_replay_button_summary">Hides the chat replay button in the fullscreen mode</string>
     <string name="morphe_hide_live_chat_scroll_to_bottom_button_title">Hide scroll to bottom button</string>
     <string name="morphe_hide_live_chat_timed_reactions_title">Hide timed reactions</string>
     <string name="morphe_hide_live_chat_timed_reactions_summary">Hides the button that allows users to react with emojis in the live chat</string>
@@ -2196,108 +1687,44 @@ Limitations:
     <string name="morphe_hide_live_chat_tooltips_summary">Hides tooltip popups shown near the chat input bar, such as the subscriber-only chat notice</string>
     <string name="morphe_hide_live_chat_top_fans_button_title">Hide \'Top fans\' button</string>
 
-    <string name="morphe_post_buttons_screen_summary">Choose the layout of the buttons below the community posts and which buttons to hide</string>
-    <string name="morphe_hide_post_comments_preview_title">Hide comments preview</string>
-    <string name="morphe_hide_post_comments_preview_summary">Hides the preview of the comments below the posts</string>
-    <string name="morphe_hide_post_dislike_button_summary">With the Enforced layout, the space of the button is left</string>
-    <string name="morphe_hide_post_share_button_summary">Download button of the post images is drawn next to the Share button, so it\'s hidden too</string>
-    <string name="morphe_post_buttons_layout_title">Post buttons layout</string>
-    <string name="morphe_post_buttons_layout_entry_1">Server</string>
-    <string name="morphe_post_buttons_layout_entry_2">Enforced</string>
 
     <!-- layout.hide.infocards.hideInfoCardsPatch -->
     <string name="morphe_hide_info_cards_title">Hide info cards</string>
 
     <!-- layout.hide.player.flyoutmenu.hidePlayerFlyoutMenuComponentsPatch -->
     <!-- 'Lock screen' should be translated using the same localized wording YouTube displays for the menu item. -->
-    <string name="morphe_hide_player_flyout_lock_screen_title">Hide \'Lock screen\' menu</string>
-    <string name="morphe_hide_player_flyout_summary">Choose which components appear in the flyout menu</string>
     <!-- 'Additional settings / More' should be translated using the same localized wording YouTube displays for the menu item. -->
-    <string name="morphe_hide_player_flyout_additional_settings_title">Hide \'Additional settings\' / More menu</string>
     <!-- 'Ambient mode' should be translated using the same localized wording YouTube displays for the menu item. -->
-    <string name="morphe_hide_player_flyout_ambient_mode_title">Hide \'Ambient mode\' menu</string>
     <!-- 'Audio Track' should be translated using the same localized wording YouTube displays for the menu item. -->
-    <string name="morphe_hide_player_flyout_audio_track_title">Hide \'Audio Track\' menu</string>
     <!-- 'Spoof video streams' should match the language used in 'morphe_spoof_video_streams_screen_title'.
          'Android Studio' and 'Android VR Downgraded' must be kept untranslated. -->
-    <string name="morphe_hide_player_flyout_audio_track_not_available">"\'Audio Track\' menu is hidden
-
-To show the \'Audio Track\' menu, change \'Spoof video streams\' to any client except \'Android Studio\' and \'Android VR Downgraded\'"</string>
-    <string name="morphe_hide_player_flyout_audio_track_footer_title">Hide \'Audio Track\' menu footer</string>
     <!-- 'Captions' should be translated using the same localized wording YouTube displays for the menu item. -->
-    <string name="morphe_hide_player_flyout_captions_title">Hide Captions menu</string>
-    <string name="morphe_hide_player_flyout_captions_footer_title">Hide Captions menu footer</string>
-    <string name="morphe_hide_player_flyout_captions_header_title">Hide Captions menu header</string>
     <!-- 'Help & feedback' should be translated using the same localized wording YouTube displays for the menu item. -->
-    <string name="morphe_hide_player_flyout_help_title">Hide \'Help &amp; feedback\' menu</string>
     <!-- 'Listen with YouTube Music' should be translated using the same localized wording YouTube displays for the menu item. -->
-    <string name="morphe_hide_player_flyout_listen_with_youtube_music_title">Hide \'Listen with YouTube Music\' menu</string>
     <!-- 'Loop video' should be translated using the same localized wording YouTube displays for the menu item. -->
-    <string name="morphe_hide_player_flyout_loop_video_title">Hide \'Loop video\' menu</string>
     <!-- 'On-the-go' should be translated using the same localized wording YouTube displays for the menu item. -->
-    <string name="morphe_hide_player_flyout_on_the_go_title">Hide \'On-the-go\' menu</string>
     <!-- 'Quality' should be translated using the same localized wording YouTube displays for the menu item. -->
-    <string name="morphe_hide_player_flyout_quality_title">Hide Quality menu</string>
-    <string name="morphe_hide_player_flyout_quality_footer_title">Hide Quality menu footer</string>
-    <string name="morphe_hide_player_flyout_quality_header_title">Hide Quality menu header</string>
     <!-- 'Sleep timer' should be translated using the same localized wording YouTube displays for the menu item. -->
-    <string name="morphe_hide_player_flyout_sleep_timer_title">Hide \'Sleep timer\' menu</string>
     <!-- 'Playback speed' should be translated using the same localized wording YouTube displays for the menu item. -->
-    <string name="morphe_hide_player_flyout_speed_title">Hide \'Playback speed\' menu</string>
     <!-- 'Stable volume' should be translated using the same localized wording YouTube displays for the menu item. -->
-    <string name="morphe_hide_player_flyout_stable_volume_title">Hide \'Stable volume\' menu</string>
     <!-- 'Watch in VR' should be translated using the same localized wording YouTube displays for the menu item. -->
-    <string name="morphe_hide_player_flyout_watch_in_vr_title">Hide \'Watch in VR\' menu</string>
 
     <!-- layout.hide.player.popup.disablePlayerPopupPanelsPatch -->
-    <string name="morphe_disable_player_popup_panels_title">Disable player popup panels</string>
-    <string name="morphe_disable_player_popup_panels_summary">Disables playlist and live chat panels from opening automatically</string>
 
     <!-- layout.hide.relatedvideooverlay.hideRelatedVideoOverlayPatch -->
-    <string name="morphe_hide_player_related_videos_overlay_title">Hide \'More videos\' overlay</string>
-    <string name="morphe_hide_player_related_videos_overlay_summary">Hides \'More videos\' overlay shown when swiping up in the fullscreen mode</string>
 
     <!-- layout.hide.relatedvideos.hideRelatedVideosPatch -->
-    <string name="morphe_hide_player_related_videos_title">Hide related videos</string>
 
     <!-- layout.hide.rollingnumber.disableRollingNumberAnimationPatch -->
     <string name="morphe_disable_rolling_number_animations_title">Disable rolling number animations</string>
     <string name="morphe_disable_rolling_number_animations_summary">Stops the counting animation on like counts and view counts</string>
 
     <!-- layout.hide.shorts.hideShortsComponentsPatch -->
-    <string name="morphe_disable_shorts_double_tap_to_like_title">Disable double-tap to like</string>
-    <string name="morphe_disable_shorts_horizontal_swiping_title">Disable horizontal swiping</string>
     <string name="morphe_hide_shorts_action_button_labels_title">Hide action button labels</string>
-    <string name="morphe_hide_shorts_ai_button_title">Hide AI button</string>
-    <string name="morphe_hide_shorts_auto_dubbed_label_title">Hide \'Auto-dubbed\' label</string>
-    <string name="morphe_hide_shorts_category_title">Hide Shorts</string>
-    <string name="morphe_hide_shorts_effect_button_title">Hide Effect button</string>
-    <string name="morphe_hide_shorts_full_video_link_label_title">Hide video link label</string>
-    <string name="morphe_hide_shorts_gesture_hints_title">Hide gesture hints</string>
-    <string name="morphe_hide_shorts_green_screen_button_title">Hide \'Green screen\' button</string>
-    <string name="morphe_hide_shorts_hashtag_button_title">Hide Hashtag button</string>
     <!-- 'Home' should be translated using the same localized wording YouTube displays for the tab. -->
-    <string name="morphe_hide_shorts_home_title">Hide in Home feed &amp; related videos</string>
-    <string name="morphe_hide_shorts_info_panel_title">Hide info panel</string>
     <!-- YouTube may no longer use this feature and this setting may be obsolete. -->
-    <string name="morphe_hide_shorts_like_fountain_title">Hide Like button fountain animation</string>
-    <string name="morphe_hide_shorts_location_label_title">Hide location label</string>
-    <string name="morphe_hide_shorts_new_posts_button_title">Hide \'New posts\' button</string>
-    <string name="morphe_hide_shorts_notifications_title">Hide in push notifications</string>
-    <string name="morphe_hide_shorts_paused_overlay_buttons_title">Hide paused overlay buttons</string>
     <string name="morphe_hide_shorts_posts_title">Hide posts</string>
-    <string name="morphe_hide_shorts_save_sound_button_title">Hide \'Save music\' button</string>
-    <string name="morphe_hide_shorts_search_suggestions_title">Hide search suggestions</string>
-    <string name="morphe_hide_shorts_sound_button_title">Hide Sound button</string>
-    <string name="morphe_hide_shorts_sound_metadata_label_title">Hide sound metadata label</string>
     <!-- 'Subscriptions' should be translated using the same localized wording YouTube displays for the tab. -->
-    <string name="morphe_hide_shorts_subscriptions_title">Hide in Subscriptions feed</string>
-    <string name="morphe_hide_shorts_super_thanks_button_title">Hide \'Buy Super Thanks\' button</string>
-    <string name="morphe_hide_shorts_tagged_products_title">Hide tagged products</string>
-    <string name="morphe_hide_shorts_upcoming_button_title">Hide Upcoming button</string>
-    <string name="morphe_hide_shorts_use_sound_button_title">Hide \'Use this sound\' button</string>
-    <string name="morphe_hide_shorts_use_template_button_title">Hide \'Use this template\' button</string>
-    <string name="morphe_hide_shorts_video_description_title">Hide in video description</string>
     <string name="morphe_shorts_feed_category_title">Shorts feed</string>
 
     <!-- layout.hide.signintotvpopup.disableSignInToTVPopupPatch -->
@@ -2305,7 +1732,6 @@ To show the \'Audio Track\' menu, change \'Spoof video streams\' to any client e
     <string name="morphe_disable_sign_in_to_tv_popup_title">Disable \'Sign in to TV\' popup</string>
 
     <!-- layout.hide.time.hideTimestampPatch -->
-    <string name="morphe_hide_timestamp_title">Hide video timestamp</string>
 
     <!-- layout.livechat.liveChatTranslatePatch -->
     <string name="morphe_live_chat_translate_screen_title">Live chat translation</string>
@@ -2443,48 +1869,16 @@ To show the \'Audio Track\' menu, change \'Spoof video streams\' to any client e
     <string name="morphe_playback_in_feeds_seek_buttons_summary">Shows the seek buttons on the videos that play in feeds, also when YouTube does not show them</string>
 
     <!-- layout.player.buttons.muteVideoButtonPatch -->
-    <string name="morphe_mute_video_button_title">Show Mute button</string>
 
     <!-- layout.player.fullscreen.disableFullscreenGesturesPatch -->
-    <string name="morphe_disable_fullscreen_dragged_down_gesture_title">Disable landscape swipe-down gesture</string>
-    <string name="morphe_disable_fullscreen_gestures_title">Fullscreen gestures</string>
-    <string name="morphe_disable_fullscreen_gestures_summary">Player gestures in fullscreen mode</string>
-    <string name="morphe_disable_fullscreen_pulled_up_gesture_title">Disable portrait swipe-up gesture</string>
-    <string name="morphe_disable_fullscreen_sliding_down_gesture_title">Disable portrait swipe-down gesture</string>
-    <string name="morphe_disable_fullscreen_zoom_gesture_title">Disable pinch-to-zoom gesture</string>
-    <string name="morphe_restore_pinch_to_zoom_title">Restore pinch to zoom</string>
 
     <!-- layout.player.fullscreen.exitFullscreenPatch -->
-    <string name="morphe_exit_fullscreen_title">Exit fullscreen mode on video end</string>
-    <string name="morphe_exit_fullscreen_entry_1">Disabled</string>
-    <string name="morphe_exit_fullscreen_entry_2">Portrait only</string>
-    <string name="morphe_exit_fullscreen_entry_3">Landscape only</string>
-    <string name="morphe_exit_fullscreen_entry_4">Portrait and landscape</string>
 
     <!-- layout.player.fullscreen.forceFullscreenLandscapePatch -->
-    <string name="morphe_force_fullscreen_landscape_title">Force landscape in fullscreen</string>
-    <string name="morphe_force_fullscreen_landscape_summary">Rotate the player to landscape when entering fullscreen. Unavailable on small screens, which already open fullscreen in landscape</string>
 
     <!-- layout.player.fullscreen.fullscreenVideoScalePatch -->
-    <string name="morphe_fullscreen_video_alignment_title">Fullscreen video alignment</string>
-    <string name="morphe_fullscreen_video_alignment_entry_top">Top</string>
-    <string name="morphe_fullscreen_video_alignment_entry_center">Center</string>
-    <string name="morphe_fullscreen_video_alignment_entry_bottom">Bottom</string>
-    <string name="morphe_fullscreen_video_alignment_button_title">Show video alignment button</string>
-    <string name="morphe_fullscreen_video_alignment_button_summary">Tap to cycle Top, Center, and Bottom in fullscreen</string>
-    <string name="morphe_fullscreen_video_scale_title">Fullscreen video scale</string>
-    <string name="morphe_fullscreen_video_scale_entry_default">Default</string>
-    <string name="morphe_fullscreen_video_scale_entry_stretch">Stretch (fill screen)</string>
-    <string name="morphe_fullscreen_video_scale_entry_zoom">Zoom (crop to fill)</string>
-    <string name="morphe_fullscreen_video_scale_button_title">Show video scale button</string>
-    <string name="morphe_fullscreen_video_scale_button_summary">Tap to cycle Default, Stretch, and Zoom</string>
-    <string name="morphe_fullscreen_video_scale_button_fullscreen_only_title">Show only in fullscreen</string>
-    <string name="morphe_fullscreen_video_scale_button_fullscreen_only_summary">Hide the video scale button in the portrait player</string>
 
     <!-- layout.player.fullscreen.openVideosFullscreenPatch -->
-    <string name="morphe_open_videos_fullscreen_title">Open videos in fullscreen mode</string>
-    <string name="morphe_open_videos_fullscreen_entry_1">Disabled</string>
-    <string name="morphe_open_videos_fullscreen_entry_3">Landscape</string>
 
     <!-- layout.player.icons.playerIconStylePatch -->
     <string name="morphe_player_icon_style_title">Player icon style</string>
@@ -2502,20 +1896,12 @@ To show the \'Audio Track\' menu, change \'Spoof video streams\' to any client e
     <string name="morphe_player_icon_style_entry_custom">Custom</string>
 
     <!-- layout.player.overlay.customPlayerOverlayOpacityPatch -->
-    <string name="morphe_player_overlay_opacity_title">Player overlay opacity</string>
 
     <!-- layout.player.playlistpanel.fullscreenPlaylistPanelPatch -->
-    <string name="morphe_fullscreen_playlist_panel_title">Show playlist panel in fullscreen</string>
-    <string name="morphe_fullscreen_playlist_panel_summary_on">Playlist panel opens over the fullscreen player</string>
-    <string name="morphe_fullscreen_playlist_panel_summary_off">Playlist panel exits fullscreen on tablets</string>
 
     <!-- layout.playlistautoplay.disablePlaylistAutoplayPatch -->
-    <string name="morphe_disable_playlist_autoplay_title">Disable playlist autoplay</string>
-    <string name="morphe_disable_playlist_autoplay_summary">Prevents playlists from automatically advancing to the next video</string>
 
     <!-- layout.playlistautoplay.reversePlaylistAutoplayPatch -->
-    <string name="morphe_reverse_playlist_autoplay_title">Reverse playlist autoplay</string>
-    <string name="morphe_reverse_playlist_autoplay_summary">Playlists autoplay from the last video to the first. Mixes are not reversed</string>
 
     <!-- layout.returnyoutubedislike.returnYouTubeDislikePatch -->
     <string name="morphe_ryd_feed_counts_position_title">Feed thumbnail like position</string>
@@ -2538,7 +1924,6 @@ To show the \'Audio Track\' menu, change \'Spoof video streams\' to any client e
     <string name="morphe_return_youtube_username_display_format_entry_3">\@handle (Channel name)</string>
 
     <!-- layout.scrolling.disableScrollSpeedLimitPatch -->
-    <string name="morphe_disable_scrolling_speed_limit_title">Disable scrolling speed limit</string>
 
     <!-- layout.shortsactionbuttons.shortsActionButtonsPatch -->
     <string name="morphe_shorts_clear_screen_button_title">Show \'Clear Screen\' button</string>
@@ -2575,18 +1960,6 @@ To show the \'Audio Track\' menu, change \'Spoof video streams\' to any client e
     <string name="morphe_shorts_player_type_shorts">Shorts player</string>
 
     <!-- layout.snackbar.snackbarPatch -->
-    <string name="morphe_snackbar_screen_title">Snackbar</string>
-    <string name="morphe_snackbar_screen_summary">Hide snackbars or change their colors and shape</string>
-    <string name="morphe_custom_snackbar_color_dark_title">Dark theme background color</string>
-    <string name="morphe_custom_snackbar_color_dark_summary">Background color of snackbars in the dark theme. The text is black or white, whichever is easier to read</string>
-    <string name="morphe_custom_snackbar_color_light_title">Light theme background color</string>
-    <string name="morphe_custom_snackbar_color_light_summary">Background color of snackbars in the light theme. The text is black or white, whichever is easier to read</string>
-    <string name="morphe_custom_snackbar_corner_radius_summary">Corner radius of snackbars in dp</string>
-    <string name="morphe_custom_snackbar_stroke_color_title">Border color</string>
-    <string name="morphe_custom_snackbar_stroke_color_summary">Color of the border around snackbars. A transparent color shows no border</string>
-    <string name="morphe_custom_snackbar_theme_title">Custom snackbar</string>
-    <string name="morphe_custom_snackbar_theme_summary">Snackbars use the colors and corner radius below instead of the colors of the opposite theme</string>
-    <string name="morphe_hide_snackbar_title">Hide snackbar</string>
 
     <!-- layout.startpage.changeStartPagePatch -->
     <string name="morphe_change_start_page_entry_all_subscriptions">All subscriptions</string>
@@ -2607,13 +1980,8 @@ To show the \'Audio Track\' menu, change \'Spoof video streams\' to any client e
     <string name="morphe_change_start_page_entry_your_clips">Your clips</string>
 
     <!-- layout.shortsnoresume.disableShortsResumingOnStartupPatch -->
-    <string name="morphe_disable_shorts_resuming_on_startup_title">Disable resuming on startup</string>
 
     <!-- layout.shortsplayer.shortsPlayerTypePatch -->
-    <string name="morphe_shorts_player_type_title">Open Shorts with</string>
-    <string name="morphe_shorts_player_type_shorts">Shorts player</string>
-    <string name="morphe_shorts_player_type_regular_player">Regular player</string>
-    <string name="morphe_shorts_player_type_regular_player_fullscreen">Regular player fullscreen</string>
 
     <!-- layout.shortsautoplay.shortsAutoplayPatch -->
     <!-- layout.shortsplayer.dimShortsOverlayPatch -->
@@ -2624,107 +1992,33 @@ To show the \'Audio Track\' menu, change \'Spoof video streams\' to any client e
     <string name="morphe_shorts_immersive_mode_summary_on">Status bar is hidden when watching Shorts</string>
     <string name="morphe_shorts_immersive_mode_summary_off">Status bar is visible when watching Shorts</string>
 
-    <string name="morphe_shorts_autoplay_title">Autoplay Shorts</string>
-    <string name="morphe_shorts_autoplay_summary">Advances to the next Short automatically instead of repeating the current one</string>
-    <string name="morphe_shorts_autoplay_background_title">Autoplay in background</string>
-    <string name="morphe_shorts_autoplay_background_summary">Advances to the next Short automatically during background playback</string>
-    <string name="morphe_shorts_autoplay_flyout_button_title">Autoplay in the Shorts menu</string>
-    <string name="morphe_shorts_autoplay_flyout_button_summary">Shows an item in the Shorts player menu that turns Autoplay Shorts on or off</string>
-    <string name="morphe_shorts_autoplay_flyout_title_on">Autoplay Shorts · On</string>
-    <string name="morphe_shorts_autoplay_flyout_title_off">Autoplay Shorts · Off</string>
-    <string name="morphe_shorts_autoplay_flyout_toast_on">Autoplay Shorts turned on</string>
-    <string name="morphe_shorts_autoplay_flyout_toast_off">Autoplay Shorts turned off</string>
     <string name="morphe_skip_live_shorts_title">Skip live Shorts</string>
     <string name="morphe_skip_live_shorts_summary">Skips live streams that appear in the Shorts feed</string>
 
     <!-- layout.shortsactionbuttons.shortsActionButtonsPatch -->
-    <string name="morphe_shorts_clear_screen_button_title">Show clear screen button</string>
     <string name="morphe_shorts_clear_screen_button_summary">Shows a button below the menu button of the Shorts player that hides everything over the Short, the same as Clear screen in the menu</string>
-    <string name="morphe_shorts_clear_screen_button_label">Clear</string>
     <string name="morphe_shorts_hide_action_button_labels_title">Hide action button labels</string>
     <string name="morphe_shorts_hide_action_button_labels_summary_on">Labels of the Shorts action buttons are hidden, like and comment counts are shown</string>
     <string name="morphe_shorts_hide_action_button_labels_summary_off">Labels of the Shorts action buttons are shown</string>
-    <string name="morphe_shorts_download_action_button_title">Show download button</string>
     <string name="morphe_shorts_download_action_button_summary">Shows a download button below the menu button of the Shorts player</string>
 
     <!-- layout.playbackinfeeds.playbackInFeedsPatch -->
-    <string name="morphe_playback_in_feeds_title">Playback in feeds</string>
-    <string name="morphe_playback_in_feeds_entry_always_on">Always on</string>
-    <string name="morphe_playback_in_feeds_entry_wifi_only">Wi-Fi only</string>
-    <string name="morphe_playback_in_feeds_entry_off">Off</string>
-    <string name="morphe_playback_in_feeds_seek_buttons_title">Show seek buttons in feeds</string>
-    <string name="morphe_playback_in_feeds_seek_buttons_summary">Shows the seek buttons on the videos that play in feeds, also when YouTube does not show them</string>
 
     <!-- layout.originaltitles.restoreOriginalTitlesPatch -->
-    <string name="morphe_restore_original_titles_title">Restore original titles</string>
-    <string name="morphe_restore_original_titles_summary">Shows the original video titles, video descriptions and channel descriptions instead of the auto-translated ones</string>
-    <string name="morphe_restore_original_titles_loading">Loading title…</string>
 
     <!-- layout.feedrefresh.disableAutoFeedRefreshPatch -->
-    <string name="morphe_disable_auto_feed_refresh_title">Disable auto feed refresh</string>
-    <string name="morphe_disable_auto_feed_refresh_summary">Prevents feeds from refreshing automatically after they become outdated</string>
 
     <!-- layout.notifications.ungroupNotificationsPatch -->
-    <string name="morphe_ungroup_notifications_title">Ungroup notifications</string>
-    <string name="morphe_ungroup_notifications_summary">Shows every video of a channel\'s grouped uploads as its own notification</string>
 
     <!-- layout.feedcards.feedCardLayoutPatch -->
-    <string name="morphe_feed_card_layout_title">Feed card layout</string>
-    <string name="morphe_feed_card_layout_entry_1">Classic</string>
-    <string name="morphe_feed_card_layout_entry_2">Cards</string>
-    <string name="morphe_feed_card_layout_entry_3">Cards with like, comment and save buttons</string>
-    <string name="morphe_feed_card_layout_entry_4">Cards with avatar glow</string>
-    <string name="morphe_feed_card_layout_entry_5">Cards with like, comment and save buttons and avatar glow</string>
-    <string name="morphe_feed_card_layout_comments">Comments</string>
 
     <!-- layout.miniplayer.miniplayerPatch -->
-    <string name="morphe_miniplayer_restore_session_title">Continue watching on startup</string>
-    <string name="morphe_miniplayer_restore_session_summary">Saves your playback and queue on this device and opens it paused when YouTube starts</string>
-    <string name="morphe_miniplayer_disable_resuming_title">Disable resuming miniplayer</string>
-    <string name="morphe_miniplayer_disable_resuming_summary">Disables the \'Continue watching\' miniplayer, a YouTube Premium feature that appears on app startup</string>
-    <string name="morphe_miniplayer_screen_summary">Customize the appearance and behavior of the minimized video player</string>
-    <string name="morphe_miniplayer_not_available_title">Additional miniplayers</string>
-    <string name="morphe_miniplayer_not_available_summary">YouTube removed all additional miniplayers. To restore more miniplayer types, then patch YouTube 21.28.208 or older</string>
-    <string name="morphe_miniplayer_type_title">Miniplayer type</string>
-    <string name="morphe_miniplayer_hide_title_title">Hide title and channel</string>
-    <string name="morphe_miniplayer_swipe_up_expand_title">Expand with swipe up</string>
-    <string name="morphe_miniplayer_swipe_up_expand_summary">Swiping the miniplayer up expands the player, instead of moving the miniplayer to the top of the screen</string>
-    <string name="morphe_miniplayer_docked_title">Docked miniplayer</string>
-    <string name="morphe_miniplayer_docked_summary">Attaches the miniplayer to the navigation bar and the sides of the screen, instead of floating above them</string>
-    <string name="morphe_miniplayer_glass_title">Glass miniplayer</string>
-    <string name="morphe_miniplayer_glass_summary">Shows the miniplayer as translucent glass with rounded corners, like the glass navigation bar. Requires the glass navigation bar</string>
-    <string name="morphe_miniplayer_type_entry_0">Disabled</string>
-    <string name="morphe_miniplayer_type_entry_1">Default</string>
-    <string name="morphe_miniplayer_type_entry_2">Minimal</string>
-    <string name="morphe_miniplayer_type_entry_3">Minimal 2</string>
-    <string name="morphe_miniplayer_type_entry_5">Modern 1</string>
-    <string name="morphe_miniplayer_type_entry_6">Modern 2</string>
-    <string name="morphe_miniplayer_type_entry_7">Modern 3</string>
-    <string name="morphe_miniplayer_type_entry_8">Modern 4</string>
-    <string name="morphe_miniplayer_disable_rounded_corners_title">Disable rounded corners</string>
-    <string name="morphe_miniplayer_disable_drag_and_drop_title">Disable drag and drop</string>
-    <string name="morphe_miniplayer_disable_drag_and_drop_summary">Prevents dragging the minimized player to different corners of the screen</string>
-    <string name="morphe_miniplayer_disable_horizontal_drag_title">Disable horizontal drag gesture</string>
-    <string name="morphe_miniplayer_disable_horizontal_drag_summary">Prevents closing the miniplayer by swiping it horizontally off-screen</string>
-    <string name="morphe_miniplayer_disable_horizontal_drag_playback_title">Pause playback with horizontal drag</string>
-    <string name="morphe_miniplayer_disable_horizontal_drag_playback_summary">Playback will pause when the miniplayer is dragged off screen</string>
-    <string name="morphe_miniplayer_disable_horizontal_reposition_title">Remember drag state position</string>
-    <string name="morphe_miniplayer_disable_horizontal_reposition_summary">Dragging the miniplayer off-screen will preserve its UI state</string>
-    <string name="morphe_miniplayer_hide_overlay_buttons_title">Hide overlay buttons</string>
-    <string name="morphe_miniplayer_width_dip_title">Default size</string>
-    <string name="morphe_miniplayer_width_dip_summary">Set the starting on-screen size, in pixels</string>
-    <string name="morphe_miniplayer_width_dip_invalid_toast">Pixel size must be between %1$s and %2$s</string>
-    <string name="morphe_miniplayer_opacity_title">Overlay opacity</string>
 
     <!-- misc.fix.fixBackToExitGesturePatch -->
     <string name="morphe_back_button_always_exits_feed_title">Back button exits the feed</string>
     <string name="morphe_back_button_always_exits_feed_summary">Pressing back always exits the app instead of scrolling to the top of the feed</string>
 
     <!-- layout.animations.forceAnimationsPatch -->
-    <string name="morphe_force_animations_title">Force animations</string>
-    <string name="morphe_force_animations_entry_default">Default</string>
-    <string name="morphe_force_animations_entry_always_on">Always on</string>
-    <string name="morphe_force_animations_entry_always_off">Always off</string>
 
     <!-- layout.statusbar.hideStatusBarPatch -->
     <string name="morphe_fix_status_bar_layout_title">Fix status bar covering the top bars</string>
@@ -2771,67 +2065,10 @@ To show the \'Audio Track\' menu, change \'Spoof video streams\' to any client e
     <string name="morphe_bypass_image_region_restrictions_summary">Redirects thumbnail requests to an alternative server to fix missing images in restricted countries</string>
 
     <!-- layout.widesearchbar.wideSearchBarPatch -->
-    <string name="morphe_searchbar_type_title">Search bar</string>
-    <string name="morphe_searchbar_type_entry_disabled">Disabled</string>
-    <string name="morphe_searchbar_type_entry_wide">Wide</string>
-    <string name="morphe_searchbar_type_entry_extra_wide">Extra wide</string>
 
     <!-- misc.aislist.aiSListPatch -->
-    <string name="morphe_hide_aislist_screen_title">AI channel filter</string>
-    <string name="morphe_hide_aislist_screen_summary">Hide videos from channels flagged as AI-generated content by the AiSList community list</string>
-    <string name="morphe_aislist_submit_title">Report AI channel</string>
-    <string name="morphe_aislist_submit_dialog_message">"Submit %s to AiSList, using this video as evidence?
-
-Only report channels that:
-• Use AI voices, visuals, scripts or music as their main content
-• Mass produce content with AI tools and little human work
-
-Do not report channels that only discuss AI, or use AI for some parts of their videos.
-
-Reports are public and are reviewed before a channel is added to a list. Removal is only possible through a request on GitHub"</string>
-    <string name="morphe_aislist_submit_dialog_confirm">Report</string>
-    <string name="morphe_aislist_submit_already_blocklisted">This channel is already on the AiSList blocklist</string>
-    <string name="morphe_aislist_submit_already_warnlisted">This channel is already on the AiSList warnlist</string>
-    <string name="morphe_aislist_submit_category_title">Report AI channels</string>
-    <string name="morphe_aislist_submit_failed">Report failed, check your connection</string>
-    <string name="morphe_aislist_submit_failed_channel">Cannot find the channel of this video</string>
-    <string name="morphe_aislist_submit_failed_conflict">AiSList could not save the report, try again later</string>
-    <string name="morphe_aislist_submit_failed_rate_limit">Too many reports were sent, try again later</string>
-    <string name="morphe_aislist_submit_failed_rejected">AiSList rejected the report</string>
-    <string name="morphe_aislist_submit_flyout_menu_title">Add report entry to video menu</string>
-    <string name="morphe_aislist_submit_flyout_menu_summary">Add an entry to the video menu that reports the channel of a video to AiSList</string>
-    <string name="morphe_aislist_submit_no_username">Set a submitter name in the AI channel filter settings to report channels</string>
-    <string name="morphe_aislist_submit_resolving">Looking up the channel…</string>
-    <string name="morphe_aislist_submit_success">Channel reported and awaiting review</string>
-    <string name="morphe_aislist_submit_username_title">Submitter name</string>
-    <string name="morphe_aislist_submit_username_summary">Name shown next to your reports on the public AiSList leaderboard. Reporting is unavailable while this is empty</string>
-    <string name="morphe_hide_aislist_about_summary">"Home and search results are filtered to hide videos from channels flagged by AiSList
-
-Limitations:
-• Filtered AI Shorts may show as an empty space
-• Some AI videos may still show"</string>
-    <string name="morphe_hide_aislist_attribution_summary">"AiSList is an open source list of YouTube channels that publish AI-generated content, maintained by volunteers. Channels are reported by users and reviewed before they are added
-
-The list is downloaded from GitHub and videos are filtered on your device"</string>
-    <string name="morphe_hide_aislist_blocklist_category_title">Blocklist: High confidence</string>
-    <string name="morphe_hide_aislist_hide_home_title">Hide videos in Home</string>
-    <string name="morphe_hide_aislist_hide_search_title">Hide videos in search</string>
-    <string name="morphe_hide_aislist_stats_blocklist_channels_title">Blocklist channels</string>
-    <string name="morphe_hide_aislist_stats_channels_disabled_summary">Enable a filter to load channels</string>
-    <string name="morphe_hide_aislist_stats_channels_loading_summary">Loading channels…</string>
-    <string name="morphe_hide_aislist_stats_hidden_breakdown">"• Home: %1$s
-• Search: %2$s
-• Total: %3$s"</string>
-    <string name="morphe_hide_aislist_stats_warnlist_channels_title">Warnlist channels</string>
-    <string name="morphe_hide_aislist_warnlist_category_title">Warnlist: Moderate confidence</string>
 
     <!-- misc.backgroundplayback.backgroundPlaybackPatch -->
-    <string name="morphe_auto_pause_on_screen_lock_title">Auto pause when device is locked</string>
-    <string name="morphe_auto_pause_on_screen_lock_off">Off</string>
-    <string name="morphe_auto_pause_on_screen_lock_always">Always pause when locked</string>
-    <string name="morphe_auto_pause_on_screen_lock_except_wireless">Pause unless wireless audio is connected</string>
-    <string name="morphe_remove_background_playback_restrictions_title">Remove background play restrictions</string>
-    <string name="morphe_shorts_disable_background_playback_title">Disable background play</string>
 
     <!-- misc.debugging.enableDebuggingPatch -->
     <string name="morphe_debug_save_push_notifications_title">Save push notifications</string>
@@ -2845,8 +2082,6 @@ The list is downloaded from GitHub and videos are filtered on your device"</stri
     <string name="morphe_debug_saved_push_notifications_none_found">No saved push notifications found</string>
 
     <!-- misc.fix.backtoexitgesture.fixBackToExitGesturePatch -->
-    <string name="morphe_back_button_always_exits_feed_title">Back button exits the feed</string>
-    <string name="morphe_back_button_always_exits_feed_summary">Pressing back always exits the app instead of scrolling to the top of the feed</string>
 
     <!-- misc.fix.videoactionbar.restoreOldVideoActionBarPatch -->
     <string name="morphe_video_action_bar_layout_title">Video action bar layout</string>
@@ -3010,14 +2245,6 @@ The list is downloaded from GitHub and videos are filtered on your device"</stri
     <string name="morphe_ghost_play_view_history_summary_count">%1$d videos stored on device (%2$s) — tap to view or resume</string>
 
     <!-- misc.settings.settingsPatch -->
-    <string name="morphe_native_snackbar_title">Show messages in YouTube snackbar</string>
-    <string name="morphe_native_snackbar_summary">Morphe messages, such as the confirmation of a player button, are shown in the YouTube snackbar instead of a popup</string>
-    <string name="morphe_restore_old_settings_menus_title">Restore old YouTube settings screen</string>
-    <string name="morphe_settings_screen_02_dearrow_title" translatable="false">DeArrow</string>
-    <string name="morphe_settings_screen_07_seekbar_title">Seekbar</string>
-    <string name="morphe_settings_screen_08_swipe_controls_title">Swipe controls</string>
-    <string name="morphe_shorts_player_screen_title">Shorts player</string>
-    <string name="morphe_shorts_player_screen_summary">Choose which components appear in the Shorts player</string>
 
     <!-- misc.spoof.appversion.spoofAppVersionPatch -->
     <string name="morphe_spoof_app_version_target_entry_21_11">21.11.48 - Restore old captions behavior</string>
@@ -3079,12 +2306,9 @@ Video playback with AV1 may stutter or drop frames"</string>
     <string name="morphe_channel_whitelist_channel_added">Channel added to whitelist</string>
     <string name="morphe_channel_whitelist_channel_removed">Channel removed from whitelist</string>
 
-    <!-- video.buffer.playbackBufferPatch -->
-    <string name="morphe_playback_buffer_size_title">Playback buffer size</string>
-    <string name="morphe_playback_buffer_size_entry_default">Default</string>
-    <string name="morphe_playback_buffer_size_entry_low">Low</string>
-    <string name="morphe_playback_buffer_size_entry_medium">Medium</string>
-    <string name="morphe_playback_buffer_size_entry_maximum">Maximum</string>
+    <!-- misc.playercontrols.legacyPlayerControlsPatch -->
+    <string name="morphe_restore_old_player_buttons_title">Restore old player button style</string>
+    <string name="morphe_restore_old_player_buttons_summary">Reverts the bold video player controls to the older, thinner visual style</string>
 
     <!-- video.codecs.disableVideoCodecsPatch -->
     <string name="morphe_disable_hdr_video_title">Disable HDR video</string>
@@ -3115,14 +2339,6 @@ AVC (H.264)
     <string name="morphe_video_codec_avc_not_available">To force AVC, change \'Spoof video streams\' to \'Android Studio\', \'Android VR\' or \'visionOS\'</string>
 
     <!-- video.delay.videoDelayPatch -->
-    <string name="morphe_video_delay_title">Video delay</string>
-    <string name="morphe_video_delay_summary">Delays the video to keep it in sync with laggy audio, such as Bluetooth headphones (0-5000 ms)</string>
-    <string name="morphe_video_delay_dialog_input_hint">Delay in milliseconds</string>
-    <string name="morphe_video_delay_bluetooth_only_title">Only delay with Bluetooth audio</string>
-    <string name="morphe_video_delay_bluetooth_only_summary">Only delays the video while Bluetooth audio is connected, so the phone speaker stays in sync</string>
-    <string name="morphe_video_delay_button_flyout_title">Show Video delay menu</string>
-    <string name="morphe_video_delay_button_overlay_title">Show Video delay button</string>
-    <string name="morphe_video_delay_button_overlay_summary">Tap and hold to reset the delay to 0 ms</string>
 
     <!-- video.livestream.rememberLiveStreamPositionPatch -->
     <string name="morphe_remember_live_stream_position_title">Remember live stream playback position</string>
@@ -3333,20 +2549,6 @@ Automatic recording stops in incognito, when account identity is unavailable, or
     <string name="morphe_shorts_remember_playback_speed_summary">Applies your manual Shorts speed selection to all future Shorts. If off, the speed returns to default after closing the Shorts player</string>
 
     <!-- video.speed.replay.replaySlowerPatch -->
-    <string name="morphe_replay_video_button_title">Show Replay slower button</string>
-    <string name="morphe_replay_video_button_summary">Rewinds and temporarily slows down the video. Tap again to cancel</string>
-    <string name="morphe_replay_video_seconds_title">Rewind duration</string>
-    <string name="morphe_replay_video_seconds_summary">How many seconds the button rewinds the video</string>
-    <string name="morphe_replay_video_slow_seconds_title">Slow playback duration</string>
-    <string name="morphe_replay_video_slow_seconds_summary">How many seconds of the video play at the replay speed after rewinding</string>
-    <string name="morphe_replay_video_speed_title">Replay speed</string>
-    <string name="morphe_replay_video_speed_summary">Playback speed of the replay, such as 0.5. The replay is never faster than the current speed</string>
-    <string name="morphe_replay_video_speed_invalid">Invalid replay speed, reset to default</string>
-    <string name="morphe_replay_video_start">Replay slower</string>
-    <string name="morphe_replay_video_swipe_title">Swipe left to replay slower</string>
-    <string name="morphe_replay_video_swipe_summary">Swipe left on the video to rewind 1-10 seconds, depending on the swipe length. Swipe controls seek and top zone swipes take priority</string>
-    <string name="morphe_replay_video_swipe_preview">Replay %s s</string>
-    <string name="morphe_replay_video_unavailable">Slow replay is unavailable for this video</string>
 
     <!-- video.speed.shorts.shortsPlaybackSpeedFlyoutPatch -->
     <string name="morphe_shorts_playback_speed_flyout_title">Playback speed · %s</string>
