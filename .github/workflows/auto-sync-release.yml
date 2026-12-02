@@ -31,6 +31,10 @@ jobs:
           git config user.email "github-actions@users.noreply.github.com"
           git remote add morphe https://github.com/MorpheApp/morphe-patches.git
 
+          # Known conflicts apne aap solve: README aapki, strings/settings dono ki
+          printf '%s\n' 'README.md merge=ours' 'strings.xml merge=union' 'Settings.java merge=union' >> .git/info/attributes
+          git config merge.ours.driver true
+
           sync_branch() {
             MB="$1"; OB="$2"
             echo "### Morphe $MB -> aapki $OB" >> "$GITHUB_STEP_SUMMARY"
