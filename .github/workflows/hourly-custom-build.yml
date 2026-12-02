@@ -21,7 +21,6 @@ jobs:
       GITHUB_ACTOR: ${{ github.actor }}
       GITHUB_TOKEN: ${{ github.token }}
       GH_TOKEN: ${{ github.token }}
-      AUTHOR_MATCH: zafeer
     steps:
       - uses: actions/checkout@v4
         with:
@@ -34,15 +33,46 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
-      - name: Build Morphe plus my patches and release
+      - name: Build Morphe plus my features and release
         run: |
           set +e
           git config user.name "github-actions"
           git config user.email "github-actions@users.noreply.github.com"
           git remote add morphe https://github.com/MorpheApp/morphe-patches.git
 
-          printf '%s\n' 'README.md merge=ours' 'strings.xml merge=union' 'Settings.java merge=union' >> .git/info/attributes
-          git config merge.ours.driver true
+          # Aapke features ke commits (naye commits yahan jod sakte ho)
+          LIST="
+          159ee7dd3
+          408374213
+          9e0bda2bf
+          b98d406eb
+          275014648
+          7c3db78ec
+          09e56adab
+          e50bc4d23
+          3ed24293c
+          249dcd116
+          a55e29935
+          30c739be5
+          d7776a287
+          d8e07406b
+          2edf1914a
+          1f84bdccf
+          72a5b86ba
+          080bf2d0d
+          de02a6a9b
+          d23d4405c
+          b61265249
+          2c98cd922
+          d2ba7bb9b
+          db7c4e25a
+          e2d97194a
+          feeefe144
+          0afe2f728
+          596531dfa
+          109d16b2e
+          58643cde8
+          "
 
           cat > /tmp/dedupe.py << 'PY'
           import re, sys
@@ -89,6 +119,15 @@ jobs:
                   print(p, 'duplicates hataye:', dedupe_xml(p))
           PY
 
+          # List ko poore hash mein badlo aur purane se naye ke order mein lagao
+          : > /tmp/full.txt
+          for h in $LIST; do
+            f=$(git rev-parse --verify -q "${h}^{commit}")
+            if [ -n "$f" ]; then echo "$f" >> /tmp/full.txt; else echo "NOT FOUND: $h" >> /tmp/notfound.txt; fi
+          done
+          git rev-list --reverse --topo-order origin/dev | grep -Fxf /tmp/full.txt > /tmp/ordered.txt
+          LISTSHA=$(sort /tmp/ordered.txt | sha1sum | cut -c1-6)
+
           build_mpp() {
             chmod +x ./gradlew
             ./gradlew :patches:buildAndroid --no-daemon > build.log 2>&1
@@ -101,20 +140,19 @@ jobs:
           }
 
           build_one() {
-            MB="$1"; OB="$2"; KIND="$3"
-            echo "### Morphe $MB + aapki $OB" >> "$GITHUB_STEP_SUMMARY"
+            MB="$1"; KIND="$2"
+            echo "### Morphe $MB + aapke features" >> "$GITHUB_STEP_SUMMARY"
+            if [ -s /tmp/notfound.txt ]; then
+              echo "Yeh commits repo mein nahi mile:" >> "$GITHUB_STEP_SUMMARY"
+              cat /tmp/notfound.txt >> "$GITHUB_STEP_SUMMARY"
+            fi
 
             if ! git fetch --no-tags morphe "$MB"; then
               echo "Morphe fetch nahi hua." >> "$GITHUB_STEP_SUMMARY"; return
             fi
-            if ! git fetch --no-tags origin "$OB"; then
-              echo "Aapki $OB branch nahi mili, skip." >> "$GITHUB_STEP_SUMMARY"; return
-            fi
 
             MSHA=$(git rev-parse --short=7 "morphe/$MB")
-            CSHA=$(git rev-parse --short=7 "origin/$OB")
-            FULLC=$(git rev-parse "origin/$OB")
-            TAG="custom-$OB-m$MSHA-c$CSHA"
+            TAG="custom-$MB-m$MSHA-f3-$LISTSHA"
 
             if gh release view "$TAG" > /dev/null 2>&1; then
               echo "Kuch naya nahi hai ($TAG pehle se hai)." >> "$GITHUB_STEP_SUMMARY"; return
@@ -125,17 +163,9 @@ jobs:
 
             APPLIED=0
             SKIPPED=""
-            echo "Authors (diagnostic):" >> "$GITHUB_STEP_SUMMARY"
-            echo '```' >> "$GITHUB_STEP_SUMMARY"
-            for c in $(git cherry "morphe/$MB" "origin/$OB" | awk '$1=="+"{print $2}'); do git log -1 --format='%an <%ae>' "$c"; done | sort | uniq -c | sort -rn | head -6 >> "$GITHUB_STEP_SUMMARY"
-            echo '```' >> "$GITHUB_STEP_SUMMARY"
-
-            for c in $(git cherry "morphe/$MB" "origin/$OB" | awk '$1=="+"{print $2}'); do
-              if ! git log -1 --format='%an <%ae>' "$c" | grep -Eiq "$AUTHOR_MATCH"; then continue; fi
-              SUBJ=$(git log -1 --format=%s "$c")
-              if echo "$SUBJ" | grep -Eq '^(Merge|chore\(release\)|Revert "Merge)'; then continue; fi
+            for c in $(cat /tmp/ordered.txt); do
               if [ -z "$(git show --name-only --format= "$c" | grep -v '^\.github/' | grep -v '^$')" ]; then continue; fi
-              if git cherry-pick -x "$c" > /dev/null 2>&1; then
+              if git cherry-pick -x --allow-empty --keep-redundant-commits "$c" > /dev/null 2>&1; then
                 APPLIED=$((APPLIED+1))
               else
                 git cherry-pick --abort > /dev/null 2>&1
@@ -144,11 +174,11 @@ jobs:
             done
             echo "Aapke $APPLIED commits lag gaye." >> "$GITHUB_STEP_SUMMARY"
             if [ -n "$SKIPPED" ]; then
-              echo "Conflict ki wajah se skip hue:$SKIPPED" >> "$GITHUB_STEP_SUMMARY"
+              echo "Conflict ki wajah se skip hue (inke features nahi honge):$SKIPPED" >> "$GITHUB_STEP_SUMMARY"
             fi
 
             if [ "$APPLIED" -eq 0 ]; then
-              echo "Aapka koi commit match nahi hua, release skip." >> "$GITHUB_STEP_SUMMARY"; return
+              echo "Koi commit nahi laga, release skip." >> "$GITHUB_STEP_SUMMARY"; return
             fi
 
             find . -name '*.mpp' -not -path '*/node_modules/*' -delete 2>/dev/null
@@ -176,14 +206,14 @@ jobs:
             cp "$FILE" "./patches-$TAG.mpp"
             FLAG=""
             [ "$KIND" = "pre" ] && FLAG="--prerelease"
-            NOTES="Morphe $MB ($MSHA) + aapke $APPLIED commits ($OB)"
-            if gh release create "$TAG" "./patches-$TAG.mpp" --target "$FULLC" --title "$TAG" --notes "$NOTES" $FLAG; then
+            NOTES="Morphe $MB ($MSHA) + aapke $APPLIED feature commits"
+            if gh release create "$TAG" "./patches-$TAG.mpp" --target "$GITHUB_SHA" --title "$TAG" --notes "$NOTES" $FLAG; then
               echo "Release ban gaya: $TAG" >> "$GITHUB_STEP_SUMMARY"
             else
               echo "Release banana fail hua." >> "$GITHUB_STEP_SUMMARY"
             fi
           }
 
-          build_one dev dev pre
-          build_one main main stable
+          build_one dev pre
+          build_one main stable
           exit 0
