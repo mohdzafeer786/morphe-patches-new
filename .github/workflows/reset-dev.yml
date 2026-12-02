@@ -1,0 +1,38 @@
+name: Reset dev (undo bad merge)
+
+on:
+  workflow_dispatch:
+    inputs:
+      bad_commit:
+        description: "Kharab merge commit ka hash"
+        default: "7567178"
+
+permissions:
+  contents: write
+
+jobs:
+  reset:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: dev
+          fetch-depth: 0
+
+      - name: Undo merge
+        run: |
+          set +e
+          HEAD_SHA=$(git rev-parse HEAD)
+          BAD=$(git rev-parse "${{ inputs.bad_commit }}" 2>/dev/null)
+          if [ "$HEAD_SHA" != "$BAD" ]; then
+            echo "dev ka latest commit alag hai, kuch nahi badla." >> "$GITHUB_STEP_SUMMARY"; exit 0
+          fi
+          if ! git log -1 --format=%s | grep -q '^Merge Morphe'; then
+            echo "Yeh Morphe merge commit nahi hai, kuch nahi badla." >> "$GITHUB_STEP_SUMMARY"; exit 0
+          fi
+          if git push --force origin "$BAD^1:refs/heads/dev"; then
+            echo "dev wapas purani halat mein aa gayi." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "Force push fail hua (branch protection ho sakta hai)." >> "$GITHUB_STEP_SUMMARY"
+          fi
+          exit 0
