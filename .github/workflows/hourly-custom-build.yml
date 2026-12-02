@@ -16,7 +16,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 240
     env:
       GITHUB_ACTOR: ${{ github.actor }}
       GITHUB_TOKEN: ${{ github.token }}
@@ -33,46 +33,14 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
-      - name: Build Morphe plus my features and release
+      - name: Build Morphe plus my features group by group
         run: |
           set +e
           git config user.name "github-actions"
           git config user.email "github-actions@users.noreply.github.com"
           git remote add morphe https://github.com/MorpheApp/morphe-patches.git
 
-          # Aapke features ke commits (naye commits yahan jod sakte ho)
-          LIST="
-          159ee7dd3
-          408374213
-          9e0bda2bf
-          b98d406eb
-          275014648
-          7c3db78ec
-          09e56adab
-          e50bc4d23
-          3ed24293c
-          249dcd116
-          a55e29935
-          30c739be5
-          d7776a287
-          d8e07406b
-          2edf1914a
-          1f84bdccf
-          72a5b86ba
-          080bf2d0d
-          de02a6a9b
-          d23d4405c
-          b61265249
-          2c98cd922
-          d2ba7bb9b
-          db7c4e25a
-          e2d97194a
-          feeefe144
-          0afe2f728
-          596531dfa
-          109d16b2e
-          58643cde8
-          "
+          printf '%s\n' 'Settings.java merge=union' 'strings.xml merge=union' >> .git/info/attributes
 
           cat > /tmp/dedupe.py << 'PY'
           import re, sys
@@ -119,14 +87,22 @@ jobs:
                   print(p, 'duplicates hataye:', dedupe_xml(p))
           PY
 
-          # List ko poore hash mein badlo aur purane se naye ke order mein lagao
-          : > /tmp/full.txt
-          for h in $LIST; do
-            f=$(git rev-parse --verify -q "${h}^{commit}")
-            if [ -n "$f" ]; then echo "$f" >> /tmp/full.txt; else echo "NOT FOUND: $h" >> /tmp/notfound.txt; fi
-          done
-          git rev-list --reverse --topo-order origin/dev | grep -Fxf /tmp/full.txt > /tmp/ordered.txt
-          LISTSHA=$(sort /tmp/ordered.txt | sha1sum | cut -c1-6)
+          # Feature groups: naam + commits. Naye commits yahan jod sakte ho.
+          GROUPS_DEF='
+          buffer 159ee7dd3
+          block 408374213 9e0bda2bf b98d406eb 275014648 7c3db78ec
+          shortstoolbar 09e56adab e50bc4d23
+          swipe 3ed24293c 249dcd116 a55e29935 30c739be5 d7776a287
+          settingsprofile d8e07406b 2edf1914a
+          dimshorts 1f84bdccf
+          brightness 72a5b86ba 080bf2d0d de02a6a9b d23d4405c b61265249 2c98cd922
+          lock d2ba7bb9b db7c4e25a
+          volume e2d97194a
+          minimize feeefe144 0afe2f728
+          misc 596531dfa 109d16b2e
+          seemoredebug 58643cde8
+          '
+          GSHA=$(echo "$GROUPS_DEF" | sha1sum | cut -c1-6)
 
           build_mpp() {
             chmod +x ./gradlew
@@ -139,74 +115,113 @@ jobs:
             [ $RC -eq 0 ] && find . -name '*.mpp' -not -path '*/node_modules/*' | grep -q .
           }
 
+          group_build() {
+            find . -name '*.mpp' -not -path '*/node_modules/*' -delete 2>/dev/null
+            if build_mpp; then return 0; fi
+            if grep -q 'already defined' build.log; then
+              for f in $(git ls-files | grep -E 'extension/youtube/settings/Settings.java$|addresources/values/youtube/strings.xml$'); do
+                python3 /tmp/dedupe.py "$f" > /dev/null 2>&1
+              done
+              find . -name '*.mpp' -not -path '*/node_modules/*' -delete 2>/dev/null
+              if build_mpp; then
+                git diff --quiet || git commit -qam "dedupe"
+                return 0
+              fi
+            fi
+            return 1
+          }
+
+          try_group() {
+            NAME="$1"; shift
+            START=$(git rev-parse HEAD)
+            : > /tmp/g.txt
+            for h in "$@"; do
+              f=$(git rev-parse --verify -q "${h}^{commit}")
+              [ -n "$f" ] && echo "$f" >> /tmp/g.txt
+            done
+            git rev-list --reverse --topo-order origin/dev | grep -Fxf /tmp/g.txt > /tmp/go.txt
+            OKG=1
+            for c in $(cat /tmp/go.txt); do
+              if [ -z "$(git show --name-only --format= "$c" | grep -v '^\.github/' | grep -v '^$')" ]; then continue; fi
+              if git cherry-pick -x --allow-empty --keep-redundant-commits "$c" > /dev/null 2>&1; then
+                :
+              else
+                git cherry-pick --abort > /dev/null 2>&1
+                if git cherry-pick -x -X theirs --allow-empty --keep-redundant-commits "$c" > /dev/null 2>&1; then
+                  :
+                else
+                  git cherry-pick --abort > /dev/null 2>&1
+                  REASON="conflict: $(git log -1 --format='%h %s' "$c" | cut -c1-80)"
+                  OKG=0
+                  break
+                fi
+              fi
+            done
+            if [ "$OKG" -eq 1 ]; then
+              if ! group_build; then
+                REASON="build fail: $(grep -m 2 'error' build.log | sed 's#.*/extensions/#extensions/#' | cut -c1-140 | tr '\n' ' ')"
+                OKG=0
+              fi
+            fi
+            if [ "$OKG" -eq 1 ]; then
+              GOOD="$GOOD $NAME"
+            else
+              git reset -q --hard "$START"
+              git clean -fdq
+              BAD="$BAD"$'\n'"- $NAME ($REASON)"
+            fi
+          }
+
           build_one() {
             MB="$1"; KIND="$2"
             echo "### Morphe $MB + aapke features" >> "$GITHUB_STEP_SUMMARY"
-            if [ -s /tmp/notfound.txt ]; then
-              echo "Yeh commits repo mein nahi mile:" >> "$GITHUB_STEP_SUMMARY"
-              cat /tmp/notfound.txt >> "$GITHUB_STEP_SUMMARY"
-            fi
 
             if ! git fetch --no-tags morphe "$MB"; then
               echo "Morphe fetch nahi hua." >> "$GITHUB_STEP_SUMMARY"; return
             fi
 
             MSHA=$(git rev-parse --short=7 "morphe/$MB")
-            TAG="custom-$MB-m$MSHA-f3-$LISTSHA"
+            TAG="custom-$MB-m$MSHA-g5-$GSHA"
 
             if gh release view "$TAG" > /dev/null 2>&1; then
               echo "Kuch naya nahi hai ($TAG pehle se hai)." >> "$GITHUB_STEP_SUMMARY"; return
             fi
 
             git checkout -q -f -B work "morphe/$MB"
-            git clean -fdxq
+            git clean -fdq
 
-            APPLIED=0
-            SKIPPED=""
-            for c in $(cat /tmp/ordered.txt); do
-              if [ -z "$(git show --name-only --format= "$c" | grep -v '^\.github/' | grep -v '^$')" ]; then continue; fi
-              if git cherry-pick -x --allow-empty --keep-redundant-commits "$c" > /dev/null 2>&1; then
-                APPLIED=$((APPLIED+1))
-              else
-                git cherry-pick --abort > /dev/null 2>&1
-                SKIPPED="$SKIPPED"$'\n'"- $(git log -1 --format='%h %s' "$c")"
-              fi
+            GOOD=""
+            BAD=""
+            echo "$GROUPS_DEF" | while read -r line; do
+              [ -z "$line" ] && continue
+              set -- $line
+              echo "$line" >> /tmp/gl_$MB.txt
             done
-            echo "Aapke $APPLIED commits lag gaye." >> "$GITHUB_STEP_SUMMARY"
-            if [ -n "$SKIPPED" ]; then
-              echo "Conflict ki wajah se skip hue (inke features nahi honge):$SKIPPED" >> "$GITHUB_STEP_SUMMARY"
+            while read -r line; do
+              [ -z "$line" ] && continue
+              try_group $line
+            done < /tmp/gl_$MB.txt
+
+            echo "Lag gaye (build pass):${GOOD:- koi nahi}" >> "$GITHUB_STEP_SUMMARY"
+            if [ -n "$BAD" ]; then
+              echo "Skip hue (inke features is release mein nahi):$BAD" >> "$GITHUB_STEP_SUMMARY"
             fi
 
-            if [ "$APPLIED" -eq 0 ]; then
-              echo "Koi commit nahi laga, release skip." >> "$GITHUB_STEP_SUMMARY"; return
+            if [ -z "$GOOD" ]; then
+              echo "Koi group nahi laga, release skip." >> "$GITHUB_STEP_SUMMARY"; return
             fi
 
             find . -name '*.mpp' -not -path '*/node_modules/*' -delete 2>/dev/null
             if ! build_mpp; then
-              if grep -q 'already defined' build.log; then
-                for f in $(git ls-files | grep -E 'extension/youtube/settings/Settings.java$|addresources/values/youtube/strings.xml$'); do
-                  python3 /tmp/dedupe.py "$f" >> "$GITHUB_STEP_SUMMARY" 2>&1
-                done
-                find . -name '*.mpp' -not -path '*/node_modules/*' -delete 2>/dev/null
-                build_mpp
-                OK=$?
-              else
-                OK=1
-              fi
-              if [ "$OK" -ne 0 ]; then
-                echo "Build fail hua, release NAHI bana. Errors:" >> "$GITHUB_STEP_SUMMARY"
-                echo '```' >> "$GITHUB_STEP_SUMMARY"
-                grep -m 10 'error' build.log >> "$GITHUB_STEP_SUMMARY"
-                echo '```' >> "$GITHUB_STEP_SUMMARY"
-                return
-              fi
+              echo "Final build fail hua, release NAHI bana." >> "$GITHUB_STEP_SUMMARY"
+              return
             fi
 
             FILE=$(find . -name '*.mpp' -not -path '*/node_modules/*' | head -n 1)
             cp "$FILE" "./patches-$TAG.mpp"
             FLAG=""
             [ "$KIND" = "pre" ] && FLAG="--prerelease"
-            NOTES="Morphe $MB ($MSHA) + aapke $APPLIED feature commits"
+            NOTES="Morphe $MB ($MSHA) + features:${GOOD}"
             if gh release create "$TAG" "./patches-$TAG.mpp" --target "$GITHUB_SHA" --title "$TAG" --notes "$NOTES" $FLAG; then
               echo "Release ban gaya: $TAG" >> "$GITHUB_STEP_SUMMARY"
             else
