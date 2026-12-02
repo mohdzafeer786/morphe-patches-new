@@ -1,0 +1,27 @@
+name: List my commits
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  list:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: dev
+
+      - name: List commits not in Morphe dev
+        run: |
+          git remote add morphe https://github.com/MorpheApp/morphe-patches.git
+          git fetch --no-tags morphe dev
+          echo "### Aapki dev ke commits jo Morphe dev mein nahi hain" >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          git cherry morphe/dev origin/dev 2>/dev/null | awk '$1=="+"{print $2}' | while read c; do
+            git log -1 --format='%h | %an | %s' "$c"
+          done | grep -v 'chore(release)' | grep -v '^.\{7\} | semantic-release-bot' | head -80 >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
