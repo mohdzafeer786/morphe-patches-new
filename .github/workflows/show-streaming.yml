@@ -1,0 +1,38 @@
+name: Show streaming file
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  show:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Show
+        run: |
+          git remote add morphe https://github.com/MorpheApp/morphe-patches.git
+          git fetch --no-tags morphe dev
+          F=$(git ls-tree -r --name-only morphe/dev | grep 'spoof/requests/StreamingDataRequest.java$' | head -1)
+          echo "File: $F" >> "$GITHUB_STEP_SUMMARY"
+
+          echo "### Morphe dev: imports aur ClientType wali lines" >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          git show "morphe/dev:$F" | grep -n 'import .*Client\|ClientType\|enum .*Client\|playerClientUsesStreamUrls\|playerClients' | cut -c1-170 | head -30 >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+
+          echo "### Buffer commit ne is file mein kya badla" >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          git show 159ee7dd3 --stat --format='%h %s' | cut -c1-150 | head -30 >> "$GITHUB_STEP_SUMMARY"
+          git show 159ee7dd3 -- "$F" | grep '^[+-]' | cut -c1-170 | head -40 >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+
+          echo "### Misc commit (596531dfa) ne is file mein kya badla" >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          git show 596531dfa -- "$F" | grep '^[+-]' | cut -c1-170 | head -40 >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
