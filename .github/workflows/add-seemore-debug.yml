@@ -1,0 +1,109 @@
+name: Add See more debug patch
+
+on:
+  workflow_dispatch:
+    inputs:
+      base_branch:
+        description: "Aapki branch (jisse naya branch banega)"
+        default: "main"
+
+permissions:
+  contents: write
+
+jobs:
+  add:
+    runs-on: ubuntu-latest
+    env:
+      BASE: ${{ inputs.base_branch || 'main' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.BASE }}
+
+      - name: Create files on new branch
+        run: |
+          set +e
+          JF=$(find . -name LayoutComponentsFilter.java | head -1)
+          KF=$(find . -name HideLayoutComponentsPatch.kt | head -1)
+          if [ -z "$JF" ] || [ -z "$KF" ]; then
+            echo "### Files nahi mili (LayoutComponentsFilter.java ya HideLayoutComponentsPatch.kt)" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          JAVA_DIR=$(dirname "$JF")
+          KT_DIR=$(dirname "$KF")/descriptionseemore
+          mkdir -p "$KT_DIR"
+
+          cat > "$JAVA_DIR/DescriptionSeeMoreDebugFilter.java" << 'EOF'
+          package app.morphe.extension.youtube.patches.components;
+
+          import app.morphe.extension.shared.Logger;
+          import app.morphe.extension.shared.patches.components.BufferAsciiStrings;
+          import app.morphe.extension.shared.patches.components.ContextInterface;
+          import app.morphe.extension.shared.patches.components.Filter;
+          import app.morphe.extension.shared.patches.components.StringFilterGroup;
+
+          @SuppressWarnings("unused")
+          public final class DescriptionSeeMoreDebugFilter extends Filter {
+
+              public DescriptionSeeMoreDebugFilter() {
+                  addPathCallbacks(new StringFilterGroup(
+                          null,
+                          "see_more", "show_more", "expand", "description", "expandable_text", "inline_expander"
+                  ));
+              }
+
+              @Override
+              public boolean isFiltered(ContextInterface contextInterface,
+                                        String identifier,
+                                        String accessibility,
+                                        CharSequence path,
+                                        byte[] buffer,
+                                        BufferAsciiStrings asciiStrings,
+                                        StringFilterGroup matchedGroup,
+                                        FilterContentType contentType,
+                                        int contentIndex) {
+                  Logger.printDebug(() -> "SEEMORE_DEBUG id=" + identifier + " path=" + path);
+                  return false;
+              }
+          }
+          EOF
+
+          cat > "$KT_DIR/HideDescriptionSeeMorePatch.kt" << 'EOF'
+          package app.morphe.patches.youtube.layout.hide.descriptionseemore
+
+          import app.morphe.patcher.patch.patch
+          import app.morphe.patches.shared.misc.litho.filter.addLithoFilter
+          import app.morphe.patches.youtube.misc.litho.filter.lithoFilterPatch
+          import app.morphe.patches.youtube.shared.Constants.COMPATIBILITY_YOUTUBE
+
+          private const val EXTENSION_FILTER =
+              "Lapp/morphe/extension/youtube/patches/components/DescriptionSeeMoreDebugFilter;"
+
+          @Suppress("unused")
+          val hideDescriptionSeeMorePatch = patch(
+              name = "Hide description See more",
+              description = "Hides the See more button in the video description."
+          ) {
+              dependsOn(lithoFilterPatch)
+
+              compatibleWith(COMPATIBILITY_YOUTUBE)
+
+              execute {
+                  addLithoFilter(EXTENSION_FILTER)
+              }
+          }
+          EOF
+
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          BR="seemore-debug-$(date -u +%Y%m%d-%H%M)"
+          git checkout -b "$BR"
+          git add -A
+          git commit -m "Add See more debug filter [skip ci]"
+          if git push origin "$BR"; then
+            echo "### Branch ban gayi: $BR" >> "$GITHUB_STEP_SUMMARY"
+            echo "Branch: https://github.com/${{ github.repository }}/tree/$BR" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "### Push fail hua" >> "$GITHUB_STEP_SUMMARY"
+          fi
+          exit 0
