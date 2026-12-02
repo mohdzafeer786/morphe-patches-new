@@ -1,0 +1,28 @@
+name: List my commits
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  list:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: dev
+
+      - name: List remaining commits
+        run: |
+          git remote add morphe https://github.com/MorpheApp/morphe-patches.git
+          git fetch --no-tags morphe dev
+          echo "### Baaki commits (2c98cd922 ke baad)" >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          git cherry morphe/dev origin/dev 2>/dev/null | awk '$1=="+"{print $2}' | while read c; do
+            git log -1 --abbrev=9 --format='%h | %an | %s' "$c"
+          done | grep -v 'chore(release)' | grep -v 'semantic-release-bot' \
+            | awk 'f{print} /^2c98cd922/{f=1}' | grep -iv 'workflow' >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"

@@ -2306,12 +2306,9 @@ Video playback with AV1 may stutter or drop frames"</string>
     <string name="morphe_channel_whitelist_channel_added">Channel added to whitelist</string>
     <string name="morphe_channel_whitelist_channel_removed">Channel removed from whitelist</string>
 
-    <!-- video.buffer.playbackBufferPatch -->
-    <string name="morphe_playback_buffer_size_title">Playback buffer size</string>
-    <string name="morphe_playback_buffer_size_entry_default">Default</string>
-    <string name="morphe_playback_buffer_size_entry_low">Low</string>
-    <string name="morphe_playback_buffer_size_entry_medium">Medium</string>
-    <string name="morphe_playback_buffer_size_entry_maximum">Maximum</string>
+    <!-- misc.playercontrols.legacyPlayerControlsPatch -->
+    <string name="morphe_restore_old_player_buttons_title">Restore old player button style</string>
+    <string name="morphe_restore_old_player_buttons_summary">Reverts the bold video player controls to the older, thinner visual style</string>
 
     <!-- video.codecs.disableVideoCodecsPatch -->
     <string name="morphe_disable_hdr_video_title">Disable HDR video</string>
