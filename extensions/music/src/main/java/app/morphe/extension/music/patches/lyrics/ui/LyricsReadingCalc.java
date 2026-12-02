@@ -72,7 +72,8 @@ final class LyricsReadingCalc {
                     Word word = words.get(wIdx);
                     // The line's own spacing tells a word handed over in pieces from one written whole; an
                     // unplaced word keeps the gap.
-                    String own = (secondary ? LyricsBracketSplitter.stripAllBrackets(word.text()) : word.text()).trim();
+                    String own = LyricsTextUtils.stripBidiControls(
+                            secondary ? LyricsBracketSplitter.stripAllBrackets(word.text()) : word.text()).trim();
                     String reading;
                     if (word.romaji() != null && !word.romaji().trim().isEmpty()) {
                         reading = word.romaji();
@@ -82,7 +83,8 @@ final class LyricsReadingCalc {
                     if (secondary) {
                         reading = LyricsBracketSplitter.stripAllBrackets(reading);
                     }
-                    reading = reading.trim();
+                    // Strip bidi controls so a Latin reading keeps its direction.
+                    reading = LyricsTextUtils.stripBidiControls(reading).trim();
                     if (reading.isEmpty()) {
                         continue;
                     }
@@ -220,7 +222,7 @@ final class LyricsReadingCalc {
                     if (trimmed.isEmpty() || (!allowTransliteration && ScriptDetector.containsCjk(trimmed))
                             || trimmed.equalsIgnoreCase(ownWords[i])) {
                         // Fill holes left after slicing mixed Han/Kana ruby words using the slot guide.
-                        String fallback = !hasNativeTimingRomaji ? phoneticGuideFor(ownWords[i], mainText, false) : "";
+                        String fallback = !hasNativeTimingRomaji ? phoneticGuideFor(ownWords[i], mainText) : "";
                         fallback = fallback != null ? fallback.trim() : "";
                         romTexts[i] = (!fallback.isEmpty() && (allowTransliteration || !ScriptDetector.containsCjk(fallback))
                                 && !fallback.equalsIgnoreCase(ownWords[i])) ? fallback : "";
@@ -299,8 +301,8 @@ final class LyricsReadingCalc {
                         : null;
                 final JapaneseMoraSplitter.AlignedChunk[] scriptAligned =
                         jaAligned != null ? jaAligned : koAligned;
+                final String readingKey = readingKey(wholeRoman);
                 if (scriptAligned != null && scriptAligned.length == n) {
-                    final String readingKey = readingKey(wholeRoman);
                     for (int i = 0; i < n; i++) {
                         if (isLatinWord[i]) {
                             romTexts[i] = "";
@@ -336,7 +338,6 @@ final class LyricsReadingCalc {
                         romTrailingSpaces[i] = !chunk.isEmpty() && trailingSpace;
                     }
                 } else {
-                    final String readingKey = readingKey(wholeRoman);
                     String[] aligned = LocalRomanizer.allocateReading(
                             strippedWhole, n, guides,
                             LocalRomanizer.hasCjkWord(ownWords));
@@ -741,10 +742,10 @@ final class LyricsReadingCalc {
                 continue;
             }
             String g = (contextual != null && i < contextual.length) ? contextual[i] : "";
-            if (g == null || g.isEmpty()) {
+            if (Utils.isEmpty(g)) {
                 g = guideFromRubyOrSlot(ownWords[i], ownRuby[i], mainText);
             }
-            guides.add(g != null ? g : "");
+            guides.add(g);
         }
         return guides;
     }
@@ -760,15 +761,12 @@ final class LyricsReadingCalc {
                 }
             }
         }
-        return phoneticGuideFor(ownWord, fullLineText, false);
+        return phoneticGuideFor(ownWord, fullLineText);
     }
 
-    static String phoneticGuideFor(String ownWord, String fullLineText, boolean isLatin) {
-        if (ownWord == null || ownWord.isEmpty()) {
+    static String phoneticGuideFor(String ownWord, String fullLineText) {
+        if (Utils.isEmpty(ownWord)) {
             return "";
-        }
-        if (isLatin) {
-            return ownWord;
         }
         final String reading = LocalRomanizer.syllableReading(ownWord, fullLineText);
         return reading != null ? reading : "";
@@ -817,7 +815,7 @@ final class LyricsReadingCalc {
         }
         StringBuilder wholeLetters = new StringBuilder();
         appendNormalizedLetters(wholeLetters, trimmedWhole);
-        return !wholeLetters.isEmpty() && !romajiLetters.toString().equals(wholeLetters.toString());
+        return Utils.isNotEmpty(wholeLetters) && !romajiLetters.toString().equals(wholeLetters.toString());
     }
 
     private static void appendNormalizedLetters(StringBuilder out, String source) {
@@ -983,20 +981,6 @@ final class LyricsReadingCalc {
      * The timings are the karaoke pass's own, per character where the source gave none, so the
      * reading lands one syllable at a time.
      */
-    @Nullable
-    static List<WordTiming> spreadOverWords(String whole, String text,
-                                            @Nullable List<WordTiming> lineTimings) {
-        if (lineTimings == null || lineTimings.isEmpty()) {
-            return null;
-        }
-        List<Word> words = wordsAt(text, lineTimings);
-        if (words.isEmpty()) {
-            return null;
-        }
-        String effective = LocalRomanizer.readingForWords(words, whole);
-        return spreadOverWords(words, effective, isEntirelyAveraged(lineTimings));
-    }
-
     @Nullable
     private static List<WordTiming> spreadOverWords(List<Word> words, String effective, boolean averaged) {
         int[][] tokens = LocalRomanizer.readingTokens(effective);
