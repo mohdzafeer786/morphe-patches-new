@@ -124,6 +124,15 @@ jobs:
           open(path, 'w', encoding='utf-8').write(text)
           PY
 
+          cat > /tmp/fixbuf.py << 'PY'
+          import re, sys
+          p = sys.argv[1]
+          t = open(p, encoding='utf-8').read()
+          old = re.compile(r'ClientType client = videoId == null \? null : playerClients\.get\(videoId\);(\s+)return client != null && !client\.requireSABR;')
+          new = r'StreamData stream = videoId == null ? null : playerStreams.get(videoId);\1return stream != null && !stream.client.requireSABR;'
+          open(p, 'w', encoding='utf-8').write(old.sub(new, t))
+          PY
+
           # Feature groups: naam + commits. Naye commits yahan jod sakte ho.
           GROUPS_DEF='
           misc 596531dfa 109d16b2e
@@ -202,6 +211,12 @@ jobs:
                 break
               fi
             done
+            if [ "$OKG" -eq 1 ] && [ "$NAME" = "buffer" ]; then
+              SD=$(git ls-files | grep 'spoof/requests/StreamingDataRequest.java$' | head -1)
+              python3 /tmp/fixbuf.py "$SD"
+              git add -A
+              git commit -qm "buffer fix" --allow-empty
+            fi
             if [ "$OKG" -eq 1 ]; then
               if ! group_build; then
                 REASON="build fail: $(grep -A1 -m 3 'error:' build.log | sed 's#.*/extensions/#extensions/#' | cut -c1-150 | tr '\n' ' ')"
@@ -225,7 +240,7 @@ jobs:
           fi
 
           MSHA=$(git rev-parse --short=7 "morphe/$MB")
-          TAG="custom-dev-m$MSHA-g6-$GSHA"
+          TAG="custom-dev-m$MSHA-g7-$GSHA"
 
           if gh release view "$TAG" > /dev/null 2>&1; then
             echo "Kuch naya nahi hai ($TAG pehle se hai)." >> "$GITHUB_STEP_SUMMARY"; exit 0
