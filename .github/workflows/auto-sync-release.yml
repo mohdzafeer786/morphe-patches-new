@@ -1,0 +1,151 @@
+name: Auto sync Morphe and release
+
+on:
+  schedule:
+    - cron: "10 * * * *"   # har ghante
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: morphe-auto-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RELEASE_WORKFLOW: Release
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Sync Morphe and release
+        run: |
+          set +e
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git remote add morphe https://github.com/MorpheApp/morphe-patches.git
+
+          # Known conflicts: README aapki, strings/settings dono ki
+          printf '%s\n' 'README.md merge=ours' 'strings.xml merge=union' 'Settings.java merge=union' >> .git/info/attributes
+          git config merge.ours.driver true
+
+          # Duplicate settings/strings hatane wali script (pehli wali rakhta hai)
+          cat > /tmp/dedupe.py << 'PY'
+          import re, sys
+
+          def dedupe_java(path):
+              lines = open(path, encoding='utf-8').read().split('\n')
+              decl = re.compile(r'^\s*public static final\s+.+?\s([A-Z][A-Z0-9_]*)\s*=')
+              end = re.compile(r';\s*(//.*)?$')
+              seen, out, i, removed = set(), [], 0, 0
+              while i < len(lines):
+                  m = decl.match(lines[i])
+                  if not m:
+                      out.append(lines[i]); i += 1; continue
+                  j = i
+                  while not end.search(lines[j]) and j + 1 < len(lines):
+                      j += 1
+                  name = m.group(1)
+                  if name in seen:
+                      removed += 1
+                  else:
+                      seen.add(name); out.extend(lines[i:j + 1])
+                  i = j + 1
+              open(path, 'w', encoding='utf-8').write('\n'.join(out))
+              return removed
+
+          def dedupe_xml(path):
+              text = open(path, encoding='utf-8').read()
+              seen, removed = set(), [0]
+              def rep(m):
+                  n = m.group(1)
+                  if n in seen:
+                      removed[0] += 1
+                      return ''
+                  seen.add(n)
+                  return m.group(0)
+              text = re.sub(r'[ \t]*<string name="([^"]+)"[^>]*>.*?</string>[ \t]*\n?', rep, text, flags=re.S)
+              open(path, 'w', encoding='utf-8').write(text)
+              return removed[0]
+
+          for p in sys.argv[1:]:
+              if p.endswith('.java'):
+                  print(p, 'duplicates hataye:', dedupe_java(p))
+              elif p.endswith('.xml'):
+                  print(p, 'duplicates hataye:', dedupe_xml(p))
+          PY
+
+          sync_branch() {
+            MB="$1"; OB="$2"
+            echo "### Morphe $MB -> aapki $OB" >> "$GITHUB_STEP_SUMMARY"
+
+            if ! git fetch --no-tags morphe "$MB"; then
+              echo "Morphe fetch nahi hua, agle ghante try hoga." >> "$GITHUB_STEP_SUMMARY"; return
+            fi
+            if ! git ls-remote --exit-code --heads origin "$OB" > /dev/null 2>&1; then
+              echo "Aapki repo mein $OB branch nahi hai, skip." >> "$GITHUB_STEP_SUMMARY"; return
+            fi
+            git fetch --no-tags origin "$OB"
+            git checkout -q -B "$OB" "origin/$OB"
+
+            if git merge-base --is-ancestor "morphe/$MB" HEAD; then
+              echo "Kuch naya nahi hai." >> "$GITHUB_STEP_SUMMARY"; return
+            fi
+
+            BASE_SHA=$(git rev-parse HEAD)
+            git merge --no-commit --no-ff "morphe/$MB" > merge.log 2>&1
+
+            # Release se judi files mein conflict aaye toh aapki wali rakho
+            for f in $(git diff --name-only --diff-filter=U); do
+              case "$f" in
+                CHANGELOG.md|gradle.properties|*.json|api/*)
+                  git checkout --ours -- "$f"; git add "$f" ;;
+              esac
+            done
+
+            if [ -n "$(git diff --name-only --diff-filter=U)" ]; then
+              echo "Merge conflict in:" >> "$GITHUB_STEP_SUMMARY"
+              git diff --name-only --diff-filter=U >> "$GITHUB_STEP_SUMMARY"
+              echo "Merge roka gaya, kuch badla nahi. Mujhe (Claude ko) yeh list bhej do." >> "$GITHUB_STEP_SUMMARY"
+              git merge --abort
+              return
+            fi
+
+            # Duplicate hatao
+            J=$(git ls-files | grep 'extension/youtube/settings/Settings.java$' | head -1)
+            X=$(git ls-files | grep 'addresources/values/youtube/strings.xml$' | head -1)
+            for f in "$J" "$X"; do
+              if [ -n "$f" ] && [ -f "$f" ]; then
+                python3 /tmp/dedupe.py "$f" >> "$GITHUB_STEP_SUMMARY" 2>&1
+                git add "$f"
+              fi
+            done
+
+            # Workflow files hamesha aapki apni rahein
+            git rm -rq --ignore-unmatch .github/workflows
+            git checkout "$BASE_SHA" -- .github/workflows
+
+            git commit -q -m "Merge Morphe $MB into $OB"
+            if ! git push origin "$OB"; then
+              echo "Push fail hua (branch protection ho sakta hai)." >> "$GITHUB_STEP_SUMMARY"
+              git reset -q --hard "origin/$OB"
+              return
+            fi
+            echo "Merge ho gaya." >> "$GITHUB_STEP_SUMMARY"
+
+            if gh workflow run "$RELEASE_WORKFLOW" --ref "$OB"; then
+              echo "Release workflow chalu kar diya ($OB)." >> "$GITHUB_STEP_SUMMARY"
+            else
+              echo "Release workflow chalu nahi hua." >> "$GITHUB_STEP_SUMMARY"
+            fi
+          }
+
+          sync_branch dev dev
+          sync_branch main main
+          exit 0
