@@ -1,3 +1,9 @@
+## [2.21.0-dev.1](https://github.com/mohdzafeer786/morphe-patches-new/compare/v2.20.1...v2.21.0-dev.1) (2026-12-02)
+
+### ✨ New Features
+
+* add See more debug patch ([58643cd](https://github.com/mohdzafeer786/morphe-patches-new/commit/58643cde89080075f1778e12a310b061a1f03cc9))
+
 ## [2.20.1](https://github.com/mohdzafeer786/morphe-patches-new/compare/v2.20.0...v2.20.1) (2026-12-01)
 
 ### 🐛 Bug Fixes
