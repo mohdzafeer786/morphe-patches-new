@@ -31,9 +31,55 @@ jobs:
           git config user.email "github-actions@users.noreply.github.com"
           git remote add morphe https://github.com/MorpheApp/morphe-patches.git
 
-          # Known conflicts apne aap solve: README aapki, strings/settings dono ki
+          # Known conflicts: README aapki, strings/settings dono ki
           printf '%s\n' 'README.md merge=ours' 'strings.xml merge=union' 'Settings.java merge=union' >> .git/info/attributes
           git config merge.ours.driver true
+
+          # Duplicate settings/strings hatane wali script (pehli wali rakhta hai)
+          cat > /tmp/dedupe.py << 'PY'
+          import re, sys
+
+          def dedupe_java(path):
+              lines = open(path, encoding='utf-8').read().split('\n')
+              decl = re.compile(r'^\s*public static final\s+.+?\s([A-Z][A-Z0-9_]*)\s*=')
+              end = re.compile(r';\s*(//.*)?$')
+              seen, out, i, removed = set(), [], 0, 0
+              while i < len(lines):
+                  m = decl.match(lines[i])
+                  if not m:
+                      out.append(lines[i]); i += 1; continue
+                  j = i
+                  while not end.search(lines[j]) and j + 1 < len(lines):
+                      j += 1
+                  name = m.group(1)
+                  if name in seen:
+                      removed += 1
+                  else:
+                      seen.add(name); out.extend(lines[i:j + 1])
+                  i = j + 1
+              open(path, 'w', encoding='utf-8').write('\n'.join(out))
+              return removed
+
+          def dedupe_xml(path):
+              text = open(path, encoding='utf-8').read()
+              seen, removed = set(), [0]
+              def rep(m):
+                  n = m.group(1)
+                  if n in seen:
+                      removed[0] += 1
+                      return ''
+                  seen.add(n)
+                  return m.group(0)
+              text = re.sub(r'[ \t]*<string name="([^"]+)"[^>]*>.*?</string>[ \t]*\n?', rep, text, flags=re.S)
+              open(path, 'w', encoding='utf-8').write(text)
+              return removed[0]
+
+          for p in sys.argv[1:]:
+              if p.endswith('.java'):
+                  print(p, 'duplicates hataye:', dedupe_java(p))
+              elif p.endswith('.xml'):
+                  print(p, 'duplicates hataye:', dedupe_xml(p))
+          PY
 
           sync_branch() {
             MB="$1"; OB="$2"
@@ -71,6 +117,16 @@ jobs:
               return
             fi
 
+            # Duplicate hatao
+            J=$(git ls-files | grep 'extension/youtube/settings/Settings.java$' | head -1)
+            X=$(git ls-files | grep 'addresources/values/youtube/strings.xml$' | head -1)
+            for f in "$J" "$X"; do
+              if [ -n "$f" ] && [ -f "$f" ]; then
+                python3 /tmp/dedupe.py "$f" >> "$GITHUB_STEP_SUMMARY" 2>&1
+                git add "$f"
+              fi
+            done
+
             # Workflow files hamesha aapki apni rahein
             git rm -rq --ignore-unmatch .github/workflows
             git checkout "$BASE_SHA" -- .github/workflows
@@ -86,7 +142,7 @@ jobs:
             if gh workflow run "$RELEASE_WORKFLOW" --ref "$OB"; then
               echo "Release workflow chalu kar diya ($OB)." >> "$GITHUB_STEP_SUMMARY"
             else
-              echo "Release workflow chalu nahi hua. Release file mein workflow_dispatch hona chahiye." >> "$GITHUB_STEP_SUMMARY"
+              echo "Release workflow chalu nahi hua." >> "$GITHUB_STEP_SUMMARY"
             fi
           }
 
