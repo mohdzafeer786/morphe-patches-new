@@ -21,6 +21,7 @@ jobs:
       GITHUB_ACTOR: ${{ github.actor }}
       GITHUB_TOKEN: ${{ github.token }}
       GH_TOKEN: ${{ github.token }}
+      AUTHOR_MATCH: zafeer
     steps:
       - uses: actions/checkout@v4
         with:
@@ -124,7 +125,13 @@ jobs:
 
             APPLIED=0
             SKIPPED=""
+            echo "Authors (diagnostic):" >> "$GITHUB_STEP_SUMMARY"
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+            for c in $(git cherry "morphe/$MB" "origin/$OB" | awk '$1=="+"{print $2}'); do git log -1 --format='%an <%ae>' "$c"; done | sort | uniq -c | sort -rn | head -6 >> "$GITHUB_STEP_SUMMARY"
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+
             for c in $(git cherry "morphe/$MB" "origin/$OB" | awk '$1=="+"{print $2}'); do
+              if ! git log -1 --format='%an <%ae>' "$c" | grep -Eiq "$AUTHOR_MATCH"; then continue; fi
               SUBJ=$(git log -1 --format=%s "$c")
               if echo "$SUBJ" | grep -Eq '^(Merge|chore\(release\)|Revert "Merge)'; then continue; fi
               if [ -z "$(git show --name-only --format= "$c" | grep -v '^\.github/' | grep -v '^$')" ]; then continue; fi
@@ -138,6 +145,10 @@ jobs:
             echo "Aapke $APPLIED commits lag gaye." >> "$GITHUB_STEP_SUMMARY"
             if [ -n "$SKIPPED" ]; then
               echo "Conflict ki wajah se skip hue:$SKIPPED" >> "$GITHUB_STEP_SUMMARY"
+            fi
+
+            if [ "$APPLIED" -eq 0 ]; then
+              echo "Aapka koi commit match nahi hua, release skip." >> "$GITHUB_STEP_SUMMARY"; return
             fi
 
             find . -name '*.mpp' -not -path '*/node_modules/*' -delete 2>/dev/null
