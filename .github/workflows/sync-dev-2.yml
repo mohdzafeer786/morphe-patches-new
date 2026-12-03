@@ -1,41 +1,75 @@
 name: Sync dev v2
-on: workflow_dispatch
+
+on:
+  schedule:
+    - cron: "30 1 * * *"   # roz subah ~7:00 AM IST
+  workflow_dispatch:
+
 permissions:
   contents: write
   packages: read
   pull-requests: write
+
 jobs:
   sync:
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     env:
       GITHUB_ACTOR: ${{ github.actor }}
       GITHUB_TOKEN: ${{ github.token }}
+      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
         with:
           ref: main
           fetch-depth: 0
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 17
+
       - uses: gradle/actions/setup-gradle@v4
-      - name: Merge official dev
+
+      - name: Sync official dev
         run: |
+          set +e
           git config user.name "builder"
           git config user.email "builder@users.noreply.github.com"
           printf '%s\n' 'patches/src/main/resources/addresources/values/youtube/strings.xml merge=union' 'patches/src/main/resources/addresources/values-tr-rTR/youtube/strings.xml merge=union' 'patches/src/main/kotlin/app/morphe/patches/youtube/layout/hide/general/HideLayoutComponentsPatch.kt merge=union' >> .git/info/attributes
-          git fetch https://github.com/MorpheApp/morphe-patches.git dev
-          BR="official-dev-sync-$(date +%Y%m%d-%H%M)"
-          echo "BR=$BR" >> "$GITHUB_ENV"
-          git checkout -b "$BR"
-          git merge --no-commit --no-ff FETCH_HEAD || true
-          if [ -z "$(git rev-parse -q --verify MERGE_HEAD)" ]; then
-            echo "Already up to date"
-            exit 1
+
+          echo "### Sync official dev" >> "$GITHUB_STEP_SUMMARY"
+
+          if ! git fetch https://github.com/MorpheApp/morphe-patches.git dev; then
+            echo "Morphe fetch nahi hua, kal dobara try hoga." >> "$GITHUB_STEP_SUMMARY"; exit 0
           fi
+          MSHA=$(git rev-parse --short=7 FETCH_HEAD)
+
+          # 1. main mein pehle se hai?
+          if git merge-base --is-ancestor FETCH_HEAD HEAD; then
+            echo "Already up to date (Morphe dev $MSHA main mein hai)." >> "$GITHUB_STEP_SUMMARY"; exit 0
+          fi
+
+          # 2. Kisi purani sync branch mein pehle se hai?
+          for b in $(git for-each-ref --format='%(refname:short)' 'refs/remotes/origin/official-dev-sync-*'); do
+            if git merge-base --is-ancestor FETCH_HEAD "$b"; then
+              echo "Morphe dev $MSHA pehle se $b mein hai, skip." >> "$GITHUB_STEP_SUMMARY"; exit 0
+            fi
+          done
+
+          BR="official-dev-sync-$(date -u +%Y%m%d-%H%M)"
+          git checkout -q -b "$BR"
+          git merge --no-commit --no-ff FETCH_HEAD > merge.log 2>&1
+
+          if [ -z "$(git rev-parse -q --verify MERGE_HEAD)" ]; then
+            echo "Merge shuru nahi hua." >> "$GITHUB_STEP_SUMMARY"
+            tail -5 merge.log >> "$GITHUB_STEP_SUMMARY"; exit 0
+          fi
+
+          # Workflow files hamesha aapki apni rahein
           git rm -rq --cached .github
           git checkout HEAD -- .github
+
           for f in CHANGELOG.md README.md patches-bundle.json patches-list.json; do
             if git diff --name-only --diff-filter=U | grep -qx "$f"; then
               git checkout --theirs -- "$f"
@@ -46,20 +80,36 @@ jobs:
             git checkout --ours -- gradle.properties
             git add gradle.properties
           fi
+
           LEFT=$(git diff --name-only --diff-filter=U)
           if [ -n "$LEFT" ]; then
-            echo "CONFLICT in these files, stopping:"
-            echo "$LEFT"
-            exit 1
+            echo "Merge conflict in yeh files, kuch push nahi kiya:" >> "$GITHUB_STEP_SUMMARY"
+            echo "$LEFT" >> "$GITHUB_STEP_SUMMARY"
+            git merge --abort
+            exit 0
           fi
-          git commit -m "Merge official dev"
-      - name: Test build
-        run: ./gradlew :patches:buildAndroid --no-daemon
-      - name: Push branch
-        run: git push origin "$BR"
-      - name: Open pull request
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh pr create --base main --head "$BR" --title "Sync official dev" --body "Merge of the official Morphe dev branch" || echo "Could not open the PR automatically. Open it from the branch."
-          
+
+          git commit -q -m "Merge official dev ($MSHA) [skip ci]"
+
+          # Build check
+          chmod +x ./gradlew
+          if ! ./gradlew :patches:buildAndroid --no-daemon > build.log 2>&1; then
+            echo "Build fail hua, kuch push nahi kiya. Errors:" >> "$GITHUB_STEP_SUMMARY"
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+            grep -m 8 'error' build.log | sed 's#.*/morphe-patches-new/morphe-patches-new/##' | cut -c1-200 >> "$GITHUB_STEP_SUMMARY"
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+
+          if ! git push origin "$BR"; then
+            echo "Push fail hua." >> "$GITHUB_STEP_SUMMARY"; exit 0
+          fi
+          echo "Branch ban gayi: $BR" >> "$GITHUB_STEP_SUMMARY"
+
+          if gh pr create --base main --head "$BR" --title "Sync official dev ($MSHA)" --body "Merge of the official Morphe dev branch"; then
+            echo "PR khul gaya." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "PR apne aap nahi khula. Is link se haath se kholo:" >> "$GITHUB_STEP_SUMMARY"
+            echo "https://github.com/${{ github.repository }}/compare/main...$BR?expand=1" >> "$GITHUB_STEP_SUMMARY"
+          fi
+          exit 0
