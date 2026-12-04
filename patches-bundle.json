@@ -1,8 +1,8 @@
 {
-  "created_at": "2026-12-02T07:17:54",
-  "description": "## [2.21.0-dev.1](https://github.com/mohdzafeer786/morphe-patches-new/compare/v2.20.1...v2.21.0-dev.1) (2026-12-02)\n\n### ✨ New Features\n\n* add See more debug patch ([58643cd](https://github.com/mohdzafeer786/morphe-patches-new/commit/58643cde89080075f1778e12a310b061a1f03cc9))",
-  "download_url": "https://github.com/mohdzafeer786/morphe-patches-new/releases/download/v2.21.0-dev.1/patches-2.21.0-dev.1.mpp",
+  "created_at": "2026-12-03T12:41:27",
+  "description": "## [2.5.0-dev.11](https://github.com/MorpheApp/morphe-patches/compare/v2.5.0-dev.10...v2.5.0-dev.11) (2026-12-03)\n\n### 🐛 Bug Fixes\n\n* **Reddit - NSFW:** Fix patching Reddit 2026.47.0 and newer ([6cbaeb1](https://github.com/MorpheApp/morphe-patches/commit/6cbaeb1588d714d8af0f116d3911ed319ee36f03))\n* **YouTube - Miniplayer:** Contents of the minimal miniplayer stay hidden behind the video after YouTube reorders the watch page ([0a35ab3](https://github.com/MorpheApp/morphe-patches/commit/0a35ab3fcdf1b421c83c7ae5ca6a2b48d9f3d9fa))",
+  "download_url": "https://github.com/MorpheApp/morphe-patches/releases/download/v2.5.0-dev.11/patches-2.5.0-dev.11.mpp",
   "signature_download_url": "",
-  "version": "2.21.0-dev.1",
+  "version": "2.5.0-dev.11",
   "public_key": "g8Ys9leTu2yeixojeR35HrNkK6eOSLpA6nNIizRutqI="
 }

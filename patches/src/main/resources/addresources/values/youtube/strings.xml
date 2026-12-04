@@ -631,10 +631,6 @@ To show the \'Audio Track\' menu, change \'Spoof video streams\' to any client e
     <string name="morphe_ask_summarize_failed">Could not open Ask for this video</string>
     <string name="morphe_ask_summarize_flyout_menu_title">Add Ask item to flyout menu</string>
     <string name="morphe_ask_summarize_flyout_menu_summary">Adds a video summarize item to the feed flyout menu</string>
-    <!-- 'Ask' should be translated using the same localized wording YouTube displays for the Ask button under a video. -->
-    <string name="morphe_ask_summarize_flyout_menu_user_dialog_message">"Ask requires a signed-in account.
-
-In the countries where Ask is not available, the summary and the suggested questions are shown, but a question cannot be typed."</string>
     <string name="morphe_ask_summarize_loading">Summarizing the video...</string>
     <!-- 'Ask' should be translated using the same localized wording YouTube displays for the Ask button under a video. -->
     <string name="morphe_ask_summarize_unavailable">Ask is not available for your account or current country</string>
@@ -744,8 +740,12 @@ In the countries where Ask is not available, the summary and the suggested quest
     <!-- interaction.downloads.downloadsPatch -->
     <string name="morphe_external_downloader_screen_summary">Download videos, podcasts, or songs with third-party downloading apps</string>
     <string name="morphe_download_force_4k_summary">Offers 1440p and 4K downloads even if YouTube decides this device cannot play them</string>
+    <string name="morphe_download_audio_language_title">Preferred download audio language</string>
+    <string name="morphe_download_audio_language_summary">Videos without an audio track in this language save the default track</string>
+    <string name="morphe_download_audio_language_summary_default">Downloads save the default audio track of the video</string>
+    <string name="morphe_download_audio_language_entry_default">Default audio track</string>
     <string name="morphe_download_quality_about_title">1080p not available</string>
-    <string name="morphe_download_quality_about_summary">If in-app downloads do not offer 1080p, turn on \'Spoof device dimensions\' in Miscellaneous settings</string>
+    <string name="morphe_download_quality_about_summary">If in-app downloads do not offer 1080p, turn on \'Spoof device dimensions\' in Advanced settings</string>
     <string name="morphe_export_download_failed">Could not export the video</string>
     <string name="morphe_export_download_folder_title">Export saved videos</string>
     <string name="morphe_export_download_folder_summary">"Export in-app saved videos to your device storage using the in-app downloads flyout menu. Tap here to change the export folder
@@ -756,7 +756,7 @@ Export folder: %s"</string>
     <string name="morphe_export_download_saved">Video exported to %s</string>
     <string name="morphe_export_download_started">Exporting video</string>
     <string name="morphe_external_downloader_mark_watched_title">Mark downloads as watched</string>
-    <string name="morphe_external_downloader_mark_watched_summary">Videos downloaded with an external downloader are added to your YouTube watch history</string>
+    <string name="morphe_external_downloader_mark_watched_summary">Videos you download are added to your YouTube watch history</string>
     <string name="morphe_external_downloader_overlay_button_title">Show player overlay download button</string>
     <string name="morphe_external_downloader_overlay_button_summary">Shows a button in the video player that opens your external downloader</string>
     <string name="morphe_external_downloader_quick_audio">Audio</string>
@@ -869,6 +869,13 @@ Export folder: %s"</string>
     <string name="morphe_do_not_remember_loop_video_title">Don\'t remember loop video</string>
     <string name="morphe_do_not_remember_loop_video_summary">Prevent loop video current state from being saved for subsequent videos</string>
     <string name="morphe_loop_video_title">Enable loop video</string>
+
+    <!-- interaction.markwatched.markAsWatchedPatch -->
+    <string name="morphe_mark_as_watched_flyout_button_title">Show mark as watched in menus</string>
+    <string name="morphe_mark_as_watched_flyout_button_summary">Adds an item to the menus of videos in the feeds that adds the video to your watch history without playing it</string>
+    <string name="morphe_mark_as_watched_flyout_action">Mark as watched</string>
+    <string name="morphe_mark_as_watched_done">Marked as watched</string>
+    <string name="morphe_mark_as_watched_failed">Could not mark as watched</string>
 
     <!-- interaction.nativeplaylistqueue.nativePlaylistQueuePatch -->
     <string name="morphe_native_playlist_queue_clear">Clear queue</string>
@@ -1072,6 +1079,10 @@ To fix this, turn on \'Spoof video streams\' and change the \'Default client\' t
     <string name="morphe_smooth_seekbar_summary">The seekbar progress moves continuously while the video plays, instead of jumping once per second</string>
 
     <!-- interaction.swipecontrols.swipeControlsPatch -->
+    <string name="morphe_swipe_zones_category_title">Zones</string>
+    <string name="morphe_swipe_seek_category_title">Seeking</string>
+    <string name="morphe_swipe_behavior_category_title">Behavior</string>
+    <string name="morphe_swipe_overlay_category_title">Overlay</string>
     <string name="morphe_swipe_brightness_sensitivity_title">Brightness swipe sensitivity</string>
     <string name="morphe_swipe_brightness_sensitivity_summary">Higher values require more swiping per brightness step</string>
     <string name="morphe_swipe_change_video_title">Enable swipe to change videos</string>
@@ -1195,7 +1206,7 @@ To fix this, turn on \'Spoof video streams\' and change the \'Default client\' t
     <string name="morphe_hide_home_button_title">Hide Home button</string>
     <string name="morphe_hide_navigation_bar_user_dialog_message">"This completely hides the navigation bar, including the \'You\' tab.
 
-To access Settings, enable the Settings button via General → Toolbar → Show Settings button"</string>
+To access Settings, enable the Settings button via Navigation → Toolbar → Show Settings button"</string>
     <string name="morphe_hide_navigation_new_content_dot_title">Hide new content dot</string>
     <!-- 'Notifications' should be translated using the same localized wording YouTube displays for the tab. -->
     <string name="morphe_hide_notifications_button_title">Hide Notifications button</string>
@@ -1270,7 +1281,6 @@ To access Settings, enable the Settings button via General → Toolbar → Show 
 
     <!-- layout.captions.captionsPatch -->
     <string name="morphe_captions_screen_title">Captions</string>
-    <string name="morphe_captions_screen_summary">Manage automatic captions and caption cookies</string>
     <string name="morphe_captions_advanced_title">Advanced</string>
     <string name="morphe_captions_advanced_summary">Cookie and transcript options</string>
     <string name="morphe_captions_languages_title">Language and translation</string>
@@ -1765,6 +1775,8 @@ Automotive layout
 
     <!-- layout.miniplayer.miniplayerPatch -->
     <string name="morphe_miniplayer_screen_summary">Customize the appearance and behavior of the minimized video player</string>
+    <string name="morphe_miniplayer_disable_auto_move_on_scroll_title">Disable miniplayer moving on scroll</string>
+    <string name="morphe_miniplayer_disable_auto_move_on_scroll_summary">Keeps the miniplayer at its current position while scrolling</string>
     <string name="morphe_miniplayer_disable_drag_and_drop_title">Disable drag and drop</string>
     <string name="morphe_miniplayer_disable_drag_and_drop_summary">Prevents dragging the minimized player to different corners of the screen</string>
     <string name="morphe_miniplayer_disable_horizontal_drag_title">Disable horizontal drag gesture</string>
@@ -1787,6 +1799,8 @@ Automotive layout
     <string name="morphe_miniplayer_opacity_title">Overlay opacity</string>
     <string name="morphe_miniplayer_restore_session_title">Continue watching on startup</string>
     <string name="morphe_miniplayer_restore_session_summary">Saves your playback and queue on this device and opens it paused when YouTube starts</string>
+    <string name="morphe_miniplayer_snap_to_sides_title">Snap to nearest side</string>
+    <string name="morphe_miniplayer_snap_to_sides_summary">Keeps the miniplayer at the height it was dropped and snaps only to the left or right edge, instead of the nearest corner</string>
     <string name="morphe_miniplayer_swipe_up_expand_title">Expand with swipe up</string>
     <string name="morphe_miniplayer_swipe_up_expand_summary">Swiping the miniplayer up expands the player, instead of moving the miniplayer to the top of the screen</string>
     <string name="morphe_miniplayer_type_title">Miniplayer type</string>
@@ -2090,6 +2104,8 @@ Automotive layout
     <string name="morphe_video_action_bar_layout_entry_3">Minimal</string>
     <string name="morphe_video_action_bar_layout_entry_4">Classic Two-Rows</string>
     <string name="morphe_video_action_bar_layout_user_dialog_message">Limitation: Classic layouts revert to old style \'More videos\' overlay</string>
+    <string name="morphe_show_full_video_title_title">Show full video title</string>
+    <string name="morphe_show_full_video_title_summary">Shows long video titles below the player on two lines instead of one</string>
 
     <!-- misc.gms.accountCredentialsInvalidTextPatch -->
     <string name="microg_offline_account_login_error">If you recently changed your account login details, then uninstall and reinstall MicroG</string>
@@ -2245,6 +2261,19 @@ Automotive layout
     <string name="morphe_ghost_play_view_history_summary_count">%1$d videos stored on device (%2$s) — tap to view or resume</string>
 
     <!-- misc.settings.settingsPatch -->
+    <string name="morphe_seekbar_screen_summary">Customize the appearance and behavior of the video progress bar</string>
+    <string name="morphe_swipe_controls_screen_summary">Swipe on the video player to change the brightness, volume and speed, or to seek</string>
+    <string name="morphe_gestures_screen_title">Gestures</string>
+    <string name="morphe_video_speed_category_title">Playback speed</string>
+    <string name="morphe_player_fullscreen_category_title">Fullscreen</string>
+    <string name="morphe_player_autoplay_category_title">Autoplay and loop</string>
+    <string name="morphe_player_background_category_title">Background playback</string>
+    <string name="morphe_player_end_screen_category_title">End screen</string>
+    <string name="morphe_player_components_category_title">Player components</string>
+    <string name="morphe_feed_thumbnails_category_title">Thumbnails</string>
+    <string name="morphe_feed_video_menu_category_title">Video menu</string>
+    <string name="morphe_feed_posts_category_title">Posts</string>
+    <string name="morphe_feed_playlists_category_title">Playlists</string>
 
     <!-- misc.spoof.appversion.spoofAppVersionPatch -->
     <string name="morphe_spoof_app_version_target_entry_21_11">21.11.48 - Restore old captions behavior</string>
@@ -2307,8 +2336,6 @@ Video playback with AV1 may stutter or drop frames"</string>
     <string name="morphe_channel_whitelist_channel_removed">Channel removed from whitelist</string>
 
     <!-- misc.playercontrols.legacyPlayerControlsPatch -->
-    <string name="morphe_restore_old_player_buttons_title">Restore old player button style</string>
-    <string name="morphe_restore_old_player_buttons_summary">Reverts the bold video player controls to the older, thinner visual style</string>
 
     <!-- video.codecs.disableVideoCodecsPatch -->
     <string name="morphe_disable_hdr_video_title">Disable HDR video</string>

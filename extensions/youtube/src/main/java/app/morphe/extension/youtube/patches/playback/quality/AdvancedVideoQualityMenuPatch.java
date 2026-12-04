@@ -12,8 +12,11 @@ package app.morphe.extension.youtube.patches.playback.quality;
 
 import android.app.Activity;
 import android.content.res.Resources;
+import android.util.DisplayMetrics;
 import android.view.Gravity;
 import android.view.View;
+import android.view.Window;
+import android.view.WindowManager;
 import android.widget.LinearLayout;
 
 import java.io.IOException;
@@ -55,6 +58,11 @@ public final class AdvancedVideoQualityMenuPatch {
      */
     private static final Map<QualityMenu, WeakReference<Activity>> qualityMenus = new WeakHashMap<>();
 
+    /**
+     * The windows of the lists of the qualities, and the width the app gave each one.
+     */
+    private static final Map<Window, Integer> qualityListWindowWidths = new WeakHashMap<>();
+
     private static final String QUICK_QUALITY_MENU_TEMPLATE = "quick_quality_sheet_content.e";
 
     private static final int INNERTUBE_COMMAND_FIELD = 169495254;
@@ -78,6 +86,10 @@ public final class AdvancedVideoQualityMenuPatch {
      * The server gives it only to some accounts, the other styles show the qualities alone.
      */
     private static final int QUALITY_LIST_WITH_CURRENT_QUALITY_STYLE = 3;
+    /**
+     * Smallest screen width, in dp, whose sheets are not as wide as the screen, such as a phone in landscape.
+     */
+    private static final int SHEET_MAX_WIDTH_SCREEN_WIDTH_DP = 600;
 
     /**
      * Injection point.
@@ -211,6 +223,56 @@ public final class AdvancedVideoQualityMenuPatch {
      */
     public static int getQualityListStyle(int style) {
         return Settings.ADVANCED_VIDEO_QUALITY_MENU.get() ? QUALITY_LIST_WITH_CURRENT_QUALITY_STYLE : style;
+    }
+
+    /**
+     * Injection point.
+     * <p>
+     * On wide screens, such as a phone in landscape, the sheets of the player, such as the player menu
+     * that opens the list of the qualities, have the maximum width of the sheets of YouTube.
+     * The list of the qualities is as wide as the screen instead, so it gets the same width.
+     * <p>
+     * The app sets the width only when the list is shown, so the width is set again whenever the window is
+     * laid out, such as when the screen rotates or the size of the app changes while the list is open.
+     *
+     * @param window The window of the list of the qualities.
+     * @param width  Width of the window, or {@link android.view.ViewGroup.LayoutParams#MATCH_PARENT}.
+     */
+    public static int getQualityListMenuWidth(Window window, int width) {
+        try {
+            if (!Settings.ADVANCED_VIDEO_QUALITY_MENU.get()) {
+                return width;
+            }
+
+            if (qualityListWindowWidths.put(window, width) == null) {
+                window.getDecorView().addOnLayoutChangeListener((view, left, top, right, bottom,
+                                                                 oldLeft, oldTop, oldRight, oldBottom) -> view.post(() -> {
+                    Integer appWidth = qualityListWindowWidths.get(window);
+                    if (appWidth == null) {
+                        return;
+                    }
+
+                    WindowManager.LayoutParams attributes = window.getAttributes();
+                    final int listWidth = getQualityListMenuWidth(window, appWidth);
+                    if (attributes.width != listWidth) {
+                        window.setLayout(listWidth, attributes.height);
+                    }
+                }));
+            }
+
+            Resources resources = window.getContext().getResources();
+            DisplayMetrics metrics = resources.getDisplayMetrics();
+            if (metrics.widthPixels / metrics.density < SHEET_MAX_WIDTH_SCREEN_WIDTH_DP) {
+                return width;
+            }
+
+            final int maxWidth = resources.getDimensionPixelSize(ResourceUtils.getIdentifierOrThrow(
+                    ResourceType.DIMEN, "bottom_sheet_default_max_width"));
+            return width < 0 || width > maxWidth ? maxWidth : width;
+        } catch (Exception ex) {
+            Logger.printException(() -> "getQualityListMenuWidth failure", ex);
+        }
+        return width;
     }
 
     /**
