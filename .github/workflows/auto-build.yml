@@ -1,0 +1,137 @@
+name: Auto build with official updates
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "true = rebuild even if already built or marked failed"
+        required: false
+        default: "false"
+permissions:
+  contents: write
+  packages: read
+concurrency:
+  group: auto-build
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        channel: [stable, dev]
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GITHUB_ACTOR: ${{ github.actor }}
+      GITHUB_TOKEN: ${{ github.token }}
+      CHANNEL: ${{ matrix.channel }}
+      OFFICIAL: MorpheApp/morphe-patches
+      FORCE: ${{ inputs.force }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Detect new official release
+        id: detect
+        run: |
+          if [ "$CHANNEL" = "stable" ]; then
+            TAG=$(gh api "repos/$OFFICIAL/releases/latest" --jq .tag_name)
+          else
+            TAG=$(gh api "repos/$OFFICIAL/releases?per_page=30" --jq '[.[] | select(.prerelease == true)][0].tag_name')
+          fi
+          if [ -z "$TAG" ] || [ "$TAG" = "null" ]; then
+            echo "No official release found"
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          REL="auto-$CHANNEL-$TAG"
+          SKIP=false
+          if [ "$FORCE" = "true" ]; then
+            REL="$REL-$(date +%m%d%H%M)"
+          else
+            if gh release view "$REL" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then SKIP=true; fi
+            if [ -n "$(git ls-remote --tags origin "refs/tags/auto-failed-$CHANNEL-$TAG")" ]; then SKIP=true; fi
+          fi
+          echo "TAG=$TAG" >> "$GITHUB_ENV"
+          echo "REL=$REL" >> "$GITHUB_ENV"
+          echo "skip=$SKIP" >> "$GITHUB_OUTPUT"
+          echo "Official $CHANNEL release: $TAG, skip=$SKIP"
+
+      - uses: actions/setup-java@v4
+        if: steps.detect.outputs.skip == 'false'
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@v4
+        if: steps.detect.outputs.skip == 'false'
+
+      - name: Merge official release into main (not pushed)
+        if: steps.detect.outputs.skip == 'false'
+        run: |
+          git config user.name "builder"
+          git config user.email "builder@users.noreply.github.com"
+          printf '%s\n' 'patches/src/main/resources/addresources/values/youtube/strings.xml merge=union' 'patches/src/main/resources/addresources/values-tr-rTR/youtube/strings.xml merge=union' 'patches/src/main/kotlin/app/morphe/patches/youtube/layout/hide/general/HideLayoutComponentsPatch.kt merge=union' >> .git/info/attributes
+          git fetch --no-tags "https://github.com/$OFFICIAL.git" "refs/tags/$TAG"
+          git checkout -b "auto-$CHANNEL"
+          git merge --no-commit --no-ff FETCH_HEAD || true
+          if [ -z "$(git rev-parse -q --verify MERGE_HEAD)" ]; then
+            echo "main already contains $TAG"
+            exit 0
+          fi
+          git rm -rq --cached .github
+          git checkout HEAD -- .github
+          for f in CHANGELOG.md README.md patches-bundle.json patches-list.json; do
+            if git diff --name-only --diff-filter=U | grep -qx "$f"; then
+              git checkout --theirs -- "$f"
+              git add "$f"
+            fi
+          done
+          if git diff --name-only --diff-filter=U | grep -qx "gradle.properties"; then
+            git checkout --ours -- gradle.properties
+            git add gradle.properties
+          fi
+          LEFT=$(git diff --name-only --diff-filter=U)
+          if [ -n "$LEFT" ]; then
+            echo "CONFLICT in these files, stopping:"
+            echo "$LEFT"
+            exit 1
+          fi
+          git commit -m "Merge official $TAG"
+
+      - name: Build
+        if: steps.detect.outputs.skip == 'false'
+        run: |
+          ./gradlew :patches:buildAndroid --no-daemon
+          if ! find . -name "*.mpp" -not -path "*/node_modules/*" | grep -q .; then
+            ./gradlew build -x test --no-daemon
+          fi
+          find . -name "*.mpp" -not -path "*/node_modules/*"
+
+      - name: Publish pre-release
+        if: steps.detect.outputs.skip == 'false'
+        run: |
+          FILE=$(find . -name "*.mpp" -not -path "*/node_modules/*" | head -n 1)
+          if [ -z "$FILE" ]; then
+            echo "No .mpp file found"
+            exit 1
+          fi
+          cp "$FILE" "./patches-$CHANNEL-$TAG.mpp"
+          gh release create "$REL" "./patches-$CHANNEL-$TAG.mpp" --target main --prerelease --title "Auto $CHANNEL $TAG" --notes "Main branch features plus official $CHANNEL release $TAG. Not tested on a phone."
+
+      - name: Keep only the newest 3 auto releases of this channel
+        if: steps.detect.outputs.skip == 'false'
+        run: |
+          OLD=$(gh release list --repo "$GITHUB_REPOSITORY" --limit 200 --json tagName,createdAt | jq -r --arg p "auto-$CHANNEL-" '[.[] | select(.tagName | startswith($p))] | sort_by(.createdAt) | reverse | .[3:] | .[].tagName')
+          for t in $OLD; do
+            gh release delete "$t" --repo "$GITHUB_REPOSITORY" --cleanup-tag --yes || true
+          done
+
+      - name: Mark failure so it is not retried every hour
+        if: failure() && steps.detect.outputs.skip == 'false'
+        run: |
+          git tag -f "auto-failed-$CHANNEL-$TAG" HEAD || true
+          git push -f origin "auto-failed-$CHANNEL-$TAG" || true
