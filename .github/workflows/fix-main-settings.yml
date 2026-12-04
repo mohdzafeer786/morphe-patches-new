@@ -1,0 +1,207 @@
+name: Fix main Settings
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  packages: read
+  pull-requests: write
+
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      GITHUB_ACTOR: ${{ github.actor }}
+      GITHUB_TOKEN: ${{ github.token }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Repair Settings.java and test build
+        run: |
+          set +e
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          echo "### Fix main Settings" >> "$GITHUB_STEP_SUMMARY"
+
+          cat > /tmp/repair.py << 'PY'
+          import re, sys
+
+          path = sys.argv[1]
+          text = open(path, encoding='utf-8').read()
+
+          def scan(t):
+              n = len(t)
+              i = 0
+              depth = 0
+              closers = []
+              code = []
+              while i < n:
+                  c = t[i]
+                  two = t[i:i + 2]
+                  if two == '//':
+                      while i < n and t[i] != '\n':
+                          i += 1
+                      continue
+                  if two == '/*':
+                      j = t.find('*/', i + 2)
+                      i = n if j < 0 else j + 2
+                      continue
+                  if t[i:i + 3] == '"""':
+                      j = t.find('"""', i + 3)
+                      code.append(i)
+                      i = n if j < 0 else j + 3
+                      continue
+                  if c == '"' or c == "'":
+                      q = c
+                      code.append(i)
+                      i += 1
+                      while i < n and t[i] != q and t[i] != '\n':
+                          if t[i] == '\\':
+                              i += 1
+                          i += 1
+                      i += 1
+                      continue
+                  if c.isspace():
+                      i += 1
+                      continue
+                  code.append(i)
+                  if c == '{':
+                      depth += 1
+                  elif c == '}':
+                      depth -= 1
+                      if depth == 0:
+                          closers.append(i)
+                  i += 1
+              return closers, depth, (code[-1] if code else -1)
+
+          log = []
+          for _ in range(40):
+              closers, depth, last_code = scan(text)
+              early = [k for k in closers if k < last_code]
+              if not early:
+                  break
+              k = early[0]
+              ln = text.count('\n', 0, k) + 1
+              lines = text.split('\n')
+              ctx = '\n'.join(lines[max(0, ln - 4):ln + 3])
+              log.append('Premature } line %d par hataya. Aas-paas:\n%s' % (ln, ctx))
+              ls = text.rfind('\n', 0, k) + 1
+              le = text.find('\n', k)
+              le = len(text) if le < 0 else le
+              if text[ls:le].strip() == '}':
+                  text = text[:ls] + text[le + 1:]
+              else:
+                  text = text[:k] + text[k + 1:]
+
+          closers, depth, last_code = scan(text)
+          if depth > 0:
+              text = text.rstrip('\n') + '\n' + ('}\n' * depth)
+              log.append('Aakhir mein %d } kam tha, jod diya.' % depth)
+
+          open(path, 'w', encoding='utf-8').write(text)
+          print('\n\n'.join(log) if log else 'Brace structure theek lagi (koi premature } nahi mili).')
+          PY
+
+          cat > /tmp/dedupe.py << 'PY'
+          import re, sys
+
+          def dedupe_java(path):
+              lines = open(path, encoding='utf-8').read().split('\n')
+              decl = re.compile(r'^\s*public static final\s+.+?\s([A-Z][A-Z0-9_]*)\s*=')
+              end = re.compile(r';\s*(//.*)?$')
+              seen, out, i, removed = set(), [], 0, 0
+              while i < len(lines):
+                  m = decl.match(lines[i])
+                  if not m:
+                      out.append(lines[i]); i += 1; continue
+                  j = i
+                  while not end.search(lines[j]) and j + 1 < len(lines):
+                      j += 1
+                  name = m.group(1)
+                  if name in seen:
+                      removed += 1
+                  else:
+                      seen.add(name); out.extend(lines[i:j + 1])
+                  i = j + 1
+              open(path, 'w', encoding='utf-8').write('\n'.join(out))
+              return removed
+
+          def dedupe_xml(path):
+              text = open(path, encoding='utf-8').read()
+              seen, removed = set(), [0]
+              def rep(m):
+                  n = m.group(1)
+                  if n in seen:
+                      removed[0] += 1
+                      return ''
+                  seen.add(n)
+                  return m.group(0)
+              text = re.sub(r'[ \t]*<string name="([^"]+)"[^>]*>.*?</string>[ \t]*\n?', rep, text, flags=re.S)
+              open(path, 'w', encoding='utf-8').write(text)
+              return removed[0]
+
+          for p in sys.argv[1:]:
+              if p.endswith('.java'):
+                  print(p.split('/')[-1], 'duplicates hataye:', dedupe_java(p))
+              elif p.endswith('.xml'):
+                  print(p.split('/')[-1], 'duplicates hataye:', dedupe_xml(p))
+          PY
+
+          SJ=$(git ls-files | grep 'extension/youtube/settings/Settings.java$' | head -1)
+          SX=$(git ls-files | grep 'addresources/values/youtube/strings.xml$' | head -1)
+          if [ -z "$SJ" ]; then
+            echo "Settings.java nahi mili." >> "$GITHUB_STEP_SUMMARY"; exit 0
+          fi
+
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          python3 /tmp/repair.py "$SJ" >> "$GITHUB_STEP_SUMMARY" 2>&1
+          python3 /tmp/dedupe.py "$SJ" $SX >> "$GITHUB_STEP_SUMMARY" 2>&1
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+
+          if git diff --quiet; then
+            echo "Koi badlav nahi hua. Neeche build ka natija dekho." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+          chmod +x ./gradlew
+          if ! ./gradlew :patches:buildAndroid --no-daemon > build.log 2>&1; then
+            echo "Build ab bhi fail hua. Pehle errors:" >> "$GITHUB_STEP_SUMMARY"
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+            grep -A1 -m 6 'error:' build.log | sed 's#.*/extensions/#extensions/#' | cut -c1-200 >> "$GITHUB_STEP_SUMMARY"
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+            echo "Kuch push nahi kiya, main safe hai." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+
+          echo "Build PASS." >> "$GITHUB_STEP_SUMMARY"
+          if git diff --quiet; then
+            echo "Settings.java pehle se theek thi, push ki zaroorat nahi." >> "$GITHUB_STEP_SUMMARY"; exit 0
+          fi
+
+          BR="fix-main-settings-$(date -u +%Y%m%d-%H%M)"
+          git checkout -q -b "$BR"
+          git add -A
+          git commit -q -m "Fix Settings.java structure [skip ci]"
+          if ! git push origin "$BR"; then
+            echo "Push fail hua." >> "$GITHUB_STEP_SUMMARY"; exit 0
+          fi
+          echo "Branch ban gayi: $BR" >> "$GITHUB_STEP_SUMMARY"
+          if gh pr create --base main --head "$BR" --title "Fix Settings.java structure" --body "Premature closing brace and duplicate settings removed. Build passes."; then
+            echo "PR khul gaya." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "PR apne aap nahi khula. Is link se kholo:" >> "$GITHUB_STEP_SUMMARY"
+            echo "https://github.com/${{ github.repository }}/compare/main...$BR?expand=1" >> "$GITHUB_STEP_SUMMARY"
+          fi
+          exit 0
