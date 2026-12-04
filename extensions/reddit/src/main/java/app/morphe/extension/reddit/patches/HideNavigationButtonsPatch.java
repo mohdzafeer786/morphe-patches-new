@@ -52,6 +52,11 @@ public final class HideNavigationButtonsPatch {
     public interface NavigationScreenInterface {
         // Methods are added during patching.
         void patch_openTab(Object tabModel, Object params);
+
+        @Nullable
+        Object patch_createProfileScreen();
+
+        boolean patch_pushScreen(Object screen);
     }
 
     /**
@@ -178,6 +183,10 @@ public final class HideNavigationButtonsPatch {
             if (NavigationShortcuts.onClick(tabModel)) {
                 return true;
             }
+            // The Create button opens the post composer on top of the shown page.
+            if (!TAB_POST.equals(getTabName(tabModel))) {
+                NavigationShortcutHighlight.leavePage();
+            }
             if (tabModel != null && tabModel == searchTabModel) {
                 GlassNavigationBarSearchButton.openSearch();
                 return true;
@@ -211,13 +220,36 @@ public final class HideNavigationButtonsPatch {
                 && navigationParams != null;
     }
 
-    public static void openProfileTab() {
+    private static void openProfileTab() {
         Object screen = navigationScreenRef.get();
         Object model = profileTabModel;
         Object params = navigationParams;
         if (screen instanceof NavigationScreenInterface navigationScreen && model != null && params != null) {
             navigationScreen.patch_openTab(model, params);
         }
+    }
+
+    /**
+     * Opens the profile of the signed-in user over the current tab, or the Profile tab if that is not possible.
+     */
+    public static void openProfileScreen() {
+        try {
+            Object screen = navigationScreenRef.get();
+            if (screen instanceof NavigationScreenInterface navigationScreen) {
+                Object profileScreen = navigationScreen.patch_createProfileScreen();
+                if (profileScreen != null) {
+                    if (PostSidePanelPatch.isPatchIncluded()) {
+                        PostSidePanelPatch.setOpenedFromProfileButton(profileScreen);
+                    }
+                    if (navigationScreen.patch_pushScreen(profileScreen)) {
+                        return;
+                    }
+                }
+            }
+        } catch (Exception ex) {
+            Logger.printException(() -> "openProfileScreen failure", ex);
+        }
+        openProfileTab();
     }
 
     /**
@@ -536,6 +568,8 @@ public final class HideNavigationButtonsPatch {
                 }
             }
             result.addAll(unmappedItems);
+            NavigationShortcutHighlight.setShortcutsInBar(visibleNames.contains(NavigationShortcuts.FAVORITE_ID)
+                    || visibleNames.contains(NavigationShortcuts.CUSTOM_FEED_ID));
             return result;
         } catch (Exception ex) {
             Logger.printException(() -> "editNavigationTabs failure", ex);

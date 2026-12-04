@@ -218,6 +218,10 @@ public class NavigationBarPreferenceCategory extends ConditionalPreferenceCatego
                     context,
                     Settings.DISABLE_BOTTOM_BAR_AUTO_HIDE
             ));
+            group.addPreference(new BooleanSettingPreference(
+                    context,
+                    Settings.SWIPE_BOTTOM_BAR
+            ));
         }
     }
 
@@ -230,10 +234,15 @@ public class NavigationBarPreferenceCategory extends ConditionalPreferenceCatego
         }
 
         if (CustomFeedsSidebarRowPatch.isPatchIncluded()) {
-            group.addPreference(new BooleanSettingPreference(
+            BooleanSettingPreference preference = new BooleanSettingPreference(
                     context,
                     Settings.CUSTOM_FEEDS_SIDEBAR_ROW
-            ));
+            );
+            if (CustomFeedsSidebarRowPatch.isSectionIncluded()) {
+                preference.setTitle(str("morphe_custom_feeds_sidebar_section_title"));
+                preference.setSummary(str("morphe_custom_feeds_sidebar_section_summary"));
+            }
+            group.addPreference(preference);
         }
 
         if (HideCommunityMenuBadgePatch.isPatchIncluded()) {

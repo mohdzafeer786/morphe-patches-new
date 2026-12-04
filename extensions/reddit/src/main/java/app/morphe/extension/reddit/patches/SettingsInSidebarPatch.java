@@ -7,6 +7,8 @@
 
 package app.morphe.extension.reddit.patches;
 
+import android.app.Activity;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -17,14 +19,6 @@ import app.morphe.extension.shared.ResourceUtils;
 
 @SuppressWarnings("unused")
 public final class SettingsInSidebarPatch {
-    /**
-     * Interface to use obfuscated methods of the sidebar presenter (CommunityDrawerPresenter).
-     */
-    public interface SidebarPresenterInterface {
-        // Methods are added during patching.
-        void patch_closeSidebar();
-    }
-
     /**
      * Unique id of the row. The ids of the app rows come from a counter.
      */
@@ -85,10 +79,11 @@ public final class SettingsInSidebarPatch {
     /**
      * Injection point.
      */
-    public static void openSettings(SidebarPresenterInterface presenter) {
+    public static void openSettings(SidebarPresenter presenter) {
         try {
+            Activity activity = presenter.patch_getActivity();
             presenter.patch_closeSidebar();
-            RedditActivityHook.openSettings();
+            RedditActivityHook.openSettings(activity);
         } catch (Exception ex) {
             Logger.printException(() -> "openSettings failure", ex);
         }

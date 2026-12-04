@@ -412,6 +412,32 @@ internal object MyCustomFeedsListFingerprint : Fingerprint(
 )
 
 /**
+ * Draws a bottom navigation bar button with one of its two layouts. Its parameters start with
+ * (label item, click, label string, selected). The layout methods have one flags parameter less.
+ */
+internal object BottomNavButtonWrapperFingerprint : Fingerprint(
+    definingClass = "Lcom/reddit/widget/bottomnav/",
+    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.STATIC, AccessFlags.FINAL),
+    returnType = "V",
+    parameters = listOf(
+        "L",
+        "Lkotlin/jvm/functions/Function0;",
+        "Ljava/lang/String;",
+        "Z",
+        "L",
+        "Lkotlin/jvm/functions/Function0;",
+        "Ljava/lang/String;",
+        "Ljava/lang/String;",
+        "Lkotlin/jvm/functions/Function2;",
+        "Lkotlin/jvm/functions/Function2;",
+        "L",
+        "L",
+        "I",
+        "I"
+    )
+)
+
+/**
  * Repository method loading authored custom feeds for the signed-in user.
  */
 internal object MyAuthoredCustomFeedsListFingerprint : Fingerprint(
@@ -426,6 +452,55 @@ internal object MyAuthoredCustomFeedsListFingerprint : Fingerprint(
         methodCall(
             definingClass = "Lcom/reddit/domain/model/listing/Listing;",
             name = "<init>"
+        )
+    )
+)
+
+internal object CustomFeedShortcutIncludedFingerprint : Fingerprint(
+    definingClass = "Lapp/morphe/extension/reddit/patches/CustomFeedShortcut;",
+    name = "isShortcutIncluded",
+    returnType = "Z",
+    parameters = listOf()
+)
+
+/**
+ * Session getter of the bottom navigation screen.
+ */
+internal object BottomNavScreenSessionFingerprint : Fingerprint(
+    definingClass = "Lcom/reddit/launch/bottomnav/BottomNavScreen;",
+    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.FINAL),
+    returnType = "Lcom/reddit/session/Session;",
+    parameters = listOf()
+)
+
+/**
+ * Navigates to a user's profile screen, pushing it over the current tab.
+ */
+internal object ProfileScreenNavigatorFingerprint : Fingerprint(
+    returnType = "V",
+    parameters = listOf(
+        "Landroid/content/Context;",
+        "Ljava/lang/String;",
+        "Z",
+        "Lcom/reddit/profile/navigation/UserProfileDestination;",
+        "Lcom/reddit/analytics/goodvisits/screenreferrer/AnalyticsScreenReferrer;",
+        "Z"
+    ),
+    filters = listOf(
+        string("username"),
+        methodCall(
+            opcode = Opcode.INVOKE_DIRECT,
+            definingClass = "Lcom/reddit/profile/ui/screens/detail/ProfileDetailsScreen;",
+            name = "<init>"
+        ),
+        methodCall(
+            opcode = Opcode.INVOKE_STATIC,
+            returnType = "V",
+            parameters = listOf(
+                "Landroid/content/Context;",
+                "Lcom/reddit/screen/BaseScreen;",
+                "L"
+            )
         )
     )
 )
