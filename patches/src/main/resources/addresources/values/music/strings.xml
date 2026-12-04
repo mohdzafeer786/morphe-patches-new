@@ -247,8 +247,6 @@ The lock screen or notification can briefly show a stale state mid-transition
 Pausing crossfade to watch a music video can leave some videos black. Pausing crossfade before you pick the song avoids it"</string>
     <string name="morphe_music_crossfade_about_unsupported_title">Not supported</string>
     <string name="morphe_music_crossfade_about_unsupported_summary">Casting or mirroring audio (Chromecast, screen or audio mirroring)</string>
-    <string name="morphe_music_crossfade_about_credit_title">Credit</string>
-    <string name="morphe_music_crossfade_about_credit_summary">Crossfade feature by VazerOG</string>
 
     <!-- interaction.remember.repeatstate.rememberRepeatStatePatch-->
     <string name="morphe_music_remember_repeat_state_title">Remember repeat state</string>
@@ -283,6 +281,10 @@ Pausing crossfade to watch a music video can leave some videos black. Pausing cr
     <!-- video.effects.videoEffectsPatch -->
     <string name="morphe_music_video_effect_menu_summary">Adds Video effect to the player menu while a video plays</string>
     <string name="morphe_music_video_effect_next_video">The effect shows from the next video</string>
+
+    <!-- video.quality.modernVideoQualityMenuPatch -->
+    <string name="morphe_music_modern_video_quality_menu_title">Modern quality menu</string>
+    <string name="morphe_music_modern_video_quality_menu_summary">Shows the video qualities in a menu with the same style as the player menu</string>
 
     <!-- layout.captions.disableAutoCaptionsPatch -->
     <string name="morphe_music_disable_auto_captions_title">Disable auto captions</string>
