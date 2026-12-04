@@ -216,20 +216,10 @@ jobs:
             echo "Kuch push nahi kiya, main safe hai." >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
-
-          echo "Build PASS." >> "$GITHUB_STEP_SUMMARY"
-          if git diff --quiet; then
-            echo "Settings.java pehle se theek thi, push ki zaroorat nahi." >> "$GITHUB_STEP_SUMMARY"; exit 0
-          fi
-
-          BR="fix-main-settings-$(date -u +%Y%m%d-%H%M)"
-          git checkout -q -b "$BR"
-          git add -A
-          git commit -q -m "fix: repair Settings.java structure and remove duplicate settings"
-          if ! git push origin "$BR"; then
-            echo "Push fail hua." >> "$GITHUB_STEP_SUMMARY"; exit 0
-          fi
-          echo "Branch ban gayi: $BR" >> "$GITHUB_STEP_SUMMARY"
+            echo "Build ab bhi fail hua. Errors ki ginti: $(grep -c 'error:' build.log)" >> "$GITHUB_STEP_SUMMARY"
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+            grep -A4 -m 6 'error:' build.log | sed 's#.*/settings/##' | cut -c1-170 >> "$GITHUB_STEP_SUMMARY"
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
           LINK="https://github.com/${{ github.repository }}/compare/main...$BR?expand=1"
           if gh pr create --base main --head "$BR" --title "Fix Settings.java structure" --body "Orphaned fragments and duplicate settings removed. Build passes."; then
             echo "PR khul gaya. Compare link: $LINK" >> "$GITHUB_STEP_SUMMARY"
