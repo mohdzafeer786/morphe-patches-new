@@ -75,6 +75,83 @@ jobs:
           git config user.name "builder"
           git config user.email "builder@users.noreply.github.com"
           printf '%s\n' 'patches/src/main/resources/addresources/values/youtube/strings.xml merge=union' 'patches/src/main/resources/addresources/values-tr-rTR/youtube/strings.xml merge=union' 'patches/src/main/kotlin/app/morphe/patches/youtube/layout/hide/general/HideLayoutComponentsPatch.kt merge=union' >> .git/info/attributes
+
+          cat > /tmp/resolve_settings.py << 'PY'
+          import re
+          ours = open('/tmp/ours.java', encoding='utf-8').read()
+          theirs = open('/tmp/theirs.java', encoding='utf-8').read()
+          decl = re.compile(r'^[ \t]*public static final\s+.+?\s([A-Z][A-Z0-9_]*)\s*=', re.M)
+          have = set(decl.findall(theirs))
+          lines = ours.split('\n')
+          new, i = [], 0
+          while i < len(lines):
+              m = decl.match(lines[i])
+              if m and m.group(1) not in have:
+                  j = i
+                  while not re.search(r';\s*(//.*)?$', lines[j]) and j + 1 < len(lines):
+                      j += 1
+                  new.append('\n'.join(lines[i:j + 1]))
+                  have.add(m.group(1))
+                  i = j + 1
+              else:
+                  i += 1
+          for imp in re.findall(r'^import .*;[ \t]*$', ours, re.M):
+              if imp not in theirs:
+                  found = list(re.finditer(r'^import .*;[ \t]*$', theirs, re.M))
+                  pos = found[-1].end() if found else 0
+                  theirs = theirs[:pos] + '\n' + imp + theirs[pos:]
+          if new:
+              idx = theirs.rstrip().rfind('}')
+              theirs = theirs[:idx].rstrip('\n') + '\n\n' + '\n'.join(new) + '\n' + theirs[idx:]
+          open('/tmp/theirs.java', 'w', encoding='utf-8').write(theirs)
+          print('Settings.java: aapki %d nayi settings Morphe ki file mein jodi' % len(new))
+          PY
+
+          cat > /tmp/dedupe.py << 'PY'
+          import re, sys
+
+          def dedupe_java(path):
+              lines = open(path, encoding='utf-8').read().split('\n')
+              decl = re.compile(r'^\s*public static final\s+.+?\s([A-Z][A-Z0-9_]*)\s*=')
+              end = re.compile(r';\s*(//.*)?$')
+              seen, out, i, removed = set(), [], 0, 0
+              while i < len(lines):
+                  m = decl.match(lines[i])
+                  if not m:
+                      out.append(lines[i]); i += 1; continue
+                  j = i
+                  while not end.search(lines[j]) and j + 1 < len(lines):
+                      j += 1
+                  name = m.group(1)
+                  if name in seen:
+                      removed += 1
+                  else:
+                      seen.add(name); out.extend(lines[i:j + 1])
+                  i = j + 1
+              open(path, 'w', encoding='utf-8').write('\n'.join(out))
+              return removed
+
+          def dedupe_xml(path):
+              text = open(path, encoding='utf-8').read()
+              seen, removed = set(), [0]
+              def rep(m):
+                  n = m.group(1)
+                  if n in seen:
+                      removed[0] += 1
+                      return ''
+                  seen.add(n)
+                  return m.group(0)
+              text = re.sub(r'[ \t]*<string name="([^"]+)"[^>]*>.*?</string>[ \t]*\n?', rep, text, flags=re.S)
+              open(path, 'w', encoding='utf-8').write(text)
+              return removed[0]
+
+          for p in sys.argv[1:]:
+              if p.endswith('.java'):
+                  print(p.split('/')[-1], 'duplicates hataye:', dedupe_java(p))
+              elif p.endswith('.xml'):
+                  print(p.split('/')[-1], 'duplicates hataye:', dedupe_xml(p))
+          PY
+
           git fetch --no-tags "https://github.com/$OFFICIAL.git" "refs/tags/$TAG"
           git checkout -b "auto-$CHANNEL"
           git merge --no-commit --no-ff FETCH_HEAD || true
@@ -94,12 +171,26 @@ jobs:
             git checkout --ours -- gradle.properties
             git add gradle.properties
           fi
+
+          SJ=extensions/youtube/src/main/java/app/morphe/extension/youtube/settings/Settings.java
+          if git diff --name-only --diff-filter=U | grep -qx "$SJ"; then
+            git show ":2:$SJ" > /tmp/ours.java
+            git show ":3:$SJ" > /tmp/theirs.java
+            python3 /tmp/resolve_settings.py
+            cp /tmp/theirs.java "$SJ"
+            git add "$SJ"
+          fi
+
           LEFT=$(git diff --name-only --diff-filter=U)
           if [ -n "$LEFT" ]; then
             echo "CONFLICT in these files, stopping:"
             echo "$LEFT"
             exit 1
           fi
+
+          SX=patches/src/main/resources/addresources/values/youtube/strings.xml
+          python3 /tmp/dedupe.py "$SJ" "$SX"
+          git add "$SJ" "$SX"
           git commit -m "Merge official $TAG"
 
       - name: Build
