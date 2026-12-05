@@ -29,11 +29,13 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
-      - name: Repair Settings.java and test build
+      - name: Restore ShortsDownloadButton, repair Settings.java, test build
         run: |
           set +e
           git config user.name "github-actions"
           git config user.email "github-actions@users.noreply.github.com"
+          git remote add morphe https://github.com/MorpheApp/morphe-patches.git
+          git fetch --no-tags morphe dev > /dev/null 2>&1
           echo "### Fix main Settings" >> "$GITHUB_STEP_SUMMARY"
 
           cat > /tmp/jhelp.py << 'PY'
@@ -94,6 +96,8 @@ jobs:
               j = t.find('\n', i)
               return len(t) if j < 0 else j + 1
 
+          DECL = re.compile(r'^[ \t]*public static final\s+[^=;]+?\s([A-Z][A-Z0-9_]*)\s*=', re.M)
+
           def remove_orphans(text):
               log = []
               for _ in range(200):
@@ -144,10 +148,9 @@ jobs:
               return text, log
 
           def dedupe(text):
-              decl = re.compile(r'^[ \t]*public static final\s+[^=;]+?\s([A-Z][A-Z0-9_]*)\s*=', re.M)
               seen = set()
               cut = []
-              for m in decl.finditer(text):
+              for m in DECL.finditer(text):
                   name = m.group(1)
                   end = decl_end(text, m.end())
                   if end < 0:
@@ -193,35 +196,72 @@ jobs:
               print('strings.xml duplicates hataye:', removed[0])
           PY
 
+          # 1. ShortsDownloadButton ki files history se wapas lao
+          git log --all --name-only --format= -- '*ShortsDownloadButton*' | sort -u | grep -v '^$' > /tmp/paths.txt
+          echo "**ShortsDownloadButton ki files (history mein mili):** $(wc -l < /tmp/paths.txt)" >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          RESTORED=0
+          while read -r p; do
+            [ -z "$p" ] && continue
+            if [ -e "$p" ]; then
+              echo "pehle se hai: $p" | sed 's#.*/##' >> "$GITHUB_STEP_SUMMARY"
+              continue
+            fi
+            c=$(git log --all -n1 --format=%H -- "$p")
+            if git cat-file -e "$c:$p" 2>/dev/null; then src="$c"; else src="$c^"; fi
+            mkdir -p "$(dirname "$p")"
+            if git show "$src:$p" > "$p" 2>/dev/null; then
+              RESTORED=$((RESTORED+1))
+              echo "wapas laya: $(basename "$p") (commit $(git log -1 --format='%h' "$c"))" >> "$GITHUB_STEP_SUMMARY"
+            else
+              rm -f "$p"
+              echo "nahi mila: $(basename "$p")" >> "$GITHUB_STEP_SUMMARY"
+            fi
+          done < /tmp/paths.txt
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+
+          if [ ! -s /tmp/paths.txt ]; then
+            echo "ShortsDownloadButton naam ki koi file poori history mein nahi mili. Yeh class aapke repo ya Morphe dev mein kabhi thi hi nahi. Kuch push nahi kiya." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+
+          # 2. Settings.java aur strings.xml theek karo
           SJ=$(git ls-files | grep 'extension/youtube/settings/Settings.java$' | head -1)
           SX=$(git ls-files | grep 'addresources/values/youtube/strings.xml$' | head -1)
           if [ -z "$SJ" ]; then
             echo "Settings.java nahi mili." >> "$GITHUB_STEP_SUMMARY"; exit 0
           fi
-
           echo '```' >> "$GITHUB_STEP_SUMMARY"
           python3 /tmp/fix.py "$SJ" "$SX" >> "$GITHUB_STEP_SUMMARY" 2>&1
           echo '```' >> "$GITHUB_STEP_SUMMARY"
 
-          if git diff --quiet; then
-            echo "Koi badlav nahi hua. Neeche build ka natija dekho." >> "$GITHUB_STEP_SUMMARY"
-          fi
-
+          # 3. Build
           chmod +x ./gradlew
           if ! ./gradlew :patches:buildAndroid --no-daemon > build.log 2>&1; then
-            echo "Build ab bhi fail hua. Pehle errors:" >> "$GITHUB_STEP_SUMMARY"
+            echo "Build ab bhi fail hua. Errors ki ginti: $(grep -c 'error:' build.log)" >> "$GITHUB_STEP_SUMMARY"
             echo '```' >> "$GITHUB_STEP_SUMMARY"
-            grep -A1 -m 6 'error:' build.log | sed 's#.*/extensions/#extensions/#' | cut -c1-200 >> "$GITHUB_STEP_SUMMARY"
+            grep -A3 -m 8 'error:' build.log | sed 's#.*/src/main/java/app/morphe/extension/##' | cut -c1-170 >> "$GITHUB_STEP_SUMMARY"
             echo '```' >> "$GITHUB_STEP_SUMMARY"
             echo "Kuch push nahi kiya, main safe hai." >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
-            echo "Build ab bhi fail hua. Errors ki ginti: $(grep -c 'error:' build.log)" >> "$GITHUB_STEP_SUMMARY"
-            echo '```' >> "$GITHUB_STEP_SUMMARY"
-            grep -A4 -m 6 'error:' build.log | sed 's#.*/settings/##' | cut -c1-170 >> "$GITHUB_STEP_SUMMARY"
-            echo '```' >> "$GITHUB_STEP_SUMMARY"
+
+          echo "Build PASS." >> "$GITHUB_STEP_SUMMARY"
+          if git diff --quiet && [ -z "$(git status --porcelain)" ]; then
+            echo "Koi badlav nahi, push ki zaroorat nahi." >> "$GITHUB_STEP_SUMMARY"; exit 0
+          fi
+
+          # 4. Nayi branch push karo
+          BR="fix-main-settings-$(date -u +%Y%m%d-%H%M)"
+          git checkout -q -b "$BR"
+          git add -A
+          git commit -q -m "fix: restore ShortsDownloadButton and repair Settings.java"
+          if ! git push origin "$BR"; then
+            echo "Push fail hua." >> "$GITHUB_STEP_SUMMARY"; exit 0
+          fi
+          echo "Branch ban gayi: $BR" >> "$GITHUB_STEP_SUMMARY"
           LINK="https://github.com/${{ github.repository }}/compare/main...$BR?expand=1"
-          if gh pr create --base main --head "$BR" --title "Fix Settings.java structure" --body "Orphaned fragments and duplicate settings removed. Build passes."; then
+          if gh pr create --base main --head "$BR" --title "Restore ShortsDownloadButton and fix Settings.java" --body "Restored missing ShortsDownloadButton files from history, repaired Settings.java and removed duplicates. Build passes."; then
             echo "PR khul gaya. Compare link: $LINK" >> "$GITHUB_STEP_SUMMARY"
           else
             echo "PR apne aap nahi khula. Is compare link se kholo: $LINK" >> "$GITHUB_STEP_SUMMARY"
