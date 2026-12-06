@@ -1,0 +1,80 @@
+name: Auto diagnose
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  diag:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      OFFICIAL: MorpheApp/morphe-patches
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Collect report
+        run: |
+          git config user.name "builder"
+          git config user.email "builder@users.noreply.github.com"
+          TAG=$(gh api "repos/$OFFICIAL/releases/latest" --jq .tag_name)
+          echo "official stable: $TAG" > diag.txt
+          git fetch --no-tags "https://github.com/$OFFICIAL.git" "refs/tags/$TAG"
+          OFF=$(git rev-parse FETCH_HEAD)
+          {
+            echo
+            echo "=== addShortsPlayerPreferences in our main ==="
+            git grep -n "addShortsPlayerPreferences" HEAD -- patches || true
+            echo
+            echo "=== addShortsPlayerPreferences in official $TAG ==="
+            git grep -n "addShortsPlayerPreferences" "$OFF" -- patches || true
+            echo
+            echo "=== preference helper functions about shorts in official ==="
+            git grep -n "fun add[A-Za-z]*Preferences" "$OFF" -- patches/src/main/kotlin/app/morphe/patches/youtube | grep -i short || true
+            echo
+            echo "=== our HideShortsToolbarPatch.kt ==="
+            git show HEAD:patches/src/main/kotlin/app/morphe/patches/youtube/layout/hide/shorts/HideShortsToolbarPatch.kt || true
+          } >> diag.txt
+          printf '%s\n' 'extensions/youtube/src/main/java/app/morphe/extension/youtube/settings/Settings.java merge=union' >> .git/info/attributes
+          git checkout -b diag-merge
+          git merge --no-commit --no-ff "$OFF" || true
+          {
+            echo
+            echo "=== conflict markers in Settings.java ==="
+            grep -n '^<<<<<<<\|^>>>>>>>\|^=======' extensions/youtube/src/main/java/app/morphe/extension/youtube/settings/Settings.java || echo none
+          } >> diag.txt
+          python3 - >> diag.txt <<'PY'
+          import re
+          p = 'extensions/youtube/src/main/java/app/morphe/extension/youtube/settings/Settings.java'
+          s = open(p, encoding='utf-8', errors='replace').read()
+          orig = s.split('\n')
+          t = re.sub(r'/\*.*?\*/', lambda m: '\n' * m.group(0).count('\n'), s, flags=re.S)
+          t = re.sub(r'//[^\n]*', '', t)
+          t = re.sub(r'"(?:\\.|[^"\\\n])*"', '""', t)
+          tl = t.split('\n')
+          total = len(tl)
+          depth = 0
+          found = False
+          print()
+          print('=== Settings.java brace check ===')
+          for i, line in enumerate(tl, 1):
+              for ch in line:
+                  if ch == '{':
+                      depth += 1
+                  elif ch == '}':
+                      depth -= 1
+                      if depth == 0 and any(x.strip() for x in tl[i:]):
+                          print('class closes early at line', i, 'of', total)
+                          for n in range(max(1, i - 10), min(total, i + 8) + 1):
+                              print(n, orig[n - 1])
+                          found = True
+                          break
+              if found:
+                  break
+          if not found:
+              print('no early close, final depth', depth)
+          PY
+      - name: Upload report
+        run: |
+          cat diag.txt
+          gh release create "diag-$(date +%Y%m%d-%H%M)" diag.txt --prerelease --title "Diagnose report" --notes "Report"
