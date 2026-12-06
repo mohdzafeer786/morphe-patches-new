@@ -1,0 +1,88 @@
+name: Auto diagnose 2
+on: workflow_dispatch
+permissions:
+  contents: write
+  packages: read
+jobs:
+  diag:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GITHUB_ACTOR: ${{ github.actor }}
+      GITHUB_TOKEN: ${{ github.token }}
+      OFFICIAL: MorpheApp/morphe-patches
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Collect report
+        run: |
+          set +e
+          git fetch --tags -q
+          {
+            echo "=== main commits (newest first) ==="
+            git log --date=short --format='%h %ad %s' -40
+            echo
+            echo "=== tags newest first: tag, commit, date ==="
+            for t in $(git tag --sort=-creatordate | head -40); do
+              echo "$t $(git rev-list -n 1 --abbrev-commit "$t") $(git log -1 --format=%ad --date=short "$t")"
+            done
+            echo
+            echo "=== our main: shorts preference code in settings patch ==="
+            git grep -n -i "shorts" HEAD -- patches/src/main/kotlin/app/morphe/patches/youtube/misc/settings | head -30
+          } > diag2.txt
+          python3 - >> diag2.txt <<'PY'
+          import re
+          p = 'extensions/youtube/src/main/java/app/morphe/extension/youtube/settings/Settings.java'
+          s = open(p, encoding='utf-8', errors='replace').read()
+          orig = s.split('\n')
+          t = re.sub(r'/\*.*?\*/', lambda m: '\n' * m.group(0).count('\n'), s, flags=re.S)
+          t = re.sub(r'//[^\n]*', '', t)
+          t = re.sub(r'"(?:\\.|[^"\\\n])*"', '""', t)
+          tl = t.split('\n')
+          depth = 0
+          found = False
+          print()
+          print('=== main Settings.java brace check (no merge) ===')
+          for i, line in enumerate(tl, 1):
+              for ch in line:
+                  if ch == '{':
+                      depth += 1
+                  elif ch == '}':
+                      depth -= 1
+                      if depth == 0 and any(x.strip() for x in tl[i:]):
+                          print('class closes early at line', i, 'of', len(tl))
+                          found = True
+                          break
+              if found:
+                  break
+          if not found:
+              print('main Settings.java ok, final depth', depth)
+          PY
+          TAG=$(gh api "repos/$OFFICIAL/releases/latest" --jq .tag_name)
+          git fetch --no-tags "https://github.com/$OFFICIAL.git" "refs/tags/$TAG" -q
+          OFF=$(git rev-parse FETCH_HEAD)
+          {
+            echo
+            echo "=== official $TAG: how shorts preferences are added ==="
+            git grep -n "PreferenceScreen.SHORTS" "$OFF" -- patches | head -25
+            echo
+            echo "=== official $TAG: shorts words in settings patch ==="
+            git grep -n -i "shorts" "$OFF" -- patches/src/main/kotlin/app/morphe/patches/youtube/misc/settings | head -30
+          } >> diag2.txt
+          ./gradlew :patches:buildAndroid --no-daemon > build.log 2>&1
+          {
+            echo
+            echo "=== main build result ==="
+            grep -n "BUILD \|Unresolved reference\|error:\|^e: " build.log | head -30
+          } >> diag2.txt
+      - name: Upload report
+        run: |
+          cat diag2.txt
+          gh release create "diag2-$(date +%Y%m%d-%H%M)" diag2.txt --prerelease --title "Diagnose report 2" --notes "Report"
