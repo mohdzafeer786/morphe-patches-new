@@ -1,8 +1,8 @@
 {
-  "created_at": "2026-12-02T07:17:54",
-  "description": "## [2.21.0-dev.1](https://github.com/mohdzafeer786/morphe-patches-new/compare/v2.20.1...v2.21.0-dev.1) (2026-12-02)\n\n### ✨ New Features\n\n* add See more debug patch ([58643cd](https://github.com/mohdzafeer786/morphe-patches-new/commit/58643cde89080075f1778e12a310b061a1f03cc9))",
-  "download_url": "https://github.com/mohdzafeer786/morphe-patches-new/releases/download/v2.21.0-dev.1/patches-2.21.0-dev.1.mpp",
+  "created_at": "2026-12-07T11:06:45",
+  "description": "## [2.6.0-dev.4](https://github.com/MorpheApp/morphe-patches/compare/v2.6.0-dev.3...v2.6.0-dev.4) (2026-12-07)\n\n### ✨ New Features\n\n* **Reddit - Customize navigation bar:** Up-to-date presets, HarmonyOS preset and My preset ([#6027](https://github.com/MorpheApp/morphe-patches/issues/6027)) ([7221ad2](https://github.com/MorpheApp/morphe-patches/commit/7221ad2c2b7a3a119578add662a4cb10b0de6a1c))\n\n### 🐛 Bug Fixes\n\n* **YouTube Music - Remember shuffle state:** Shuffle is not applied when playing from a playlist page ([5a0e0b7](https://github.com/MorpheApp/morphe-patches/commit/5a0e0b7bc354a3fb2914ac1fdddc3b6003a00e61))",
+  "download_url": "https://github.com/MorpheApp/morphe-patches/releases/download/v2.6.0-dev.4/patches-2.6.0-dev.4.mpp",
   "signature_download_url": "",
-  "version": "2.21.0-dev.1",
+  "version": "2.6.0-dev.4",
   "public_key": "g8Ys9leTu2yeixojeR35HrNkK6eOSLpA6nNIizRutqI="
 }
