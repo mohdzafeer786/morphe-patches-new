@@ -693,12 +693,47 @@ val themePatch = baseThemePatch(
 
         // The color the server sends for a page is neither a color resource nor a Litho color, and it replaces
         // the color of the theme. Without it, the page shows the base background of the theme.
+        // With the color of the app itself, the page keeps the color of the server.
         if (is_21_44_or_greater) {
             PageServerBackgroundColorFeatureFlagFingerprint.matchAll().forEach {
                 it.method.insertLiteralOverride(
                     it.instructionMatches.first().index,
-                    false
+                    "$EXTENSION_CLASS->usePageServerBackgroundColor(Z)Z"
                 )
+            }
+        }
+
+        // A transparent top bar and tabs bar of a channel page show the previous page through them
+        // while the channel page slides in over it. They keep the background of the theme instead.
+        // The transparent top bar itself is kept, as the gradient at the top of the 'You' tab goes on below it.
+        // With Interface ambient colors (Ambient mode patch) a glowing page keeps them transparent,
+        // so the glow goes on below them.
+        if (is_21_35_or_greater) {
+            val transparentTopBar = "$EXTENSION_CLASS->useTransparentTopBar(Z)Z"
+            // The header of a page, such as the one of a channel, gets the background of the theme
+            // only while the page transition flag is off. The channel flag (21.41+) is not found in older targets.
+            listOf(
+                PageTransitionTopBarBackgroundFeatureFlagFingerprint,
+                ChannelHeaderBelowTopBarFeatureFlagFingerprint
+            ).forEach { fingerprint ->
+                fingerprint.matchAllMethodIndicesForEach(requireMatches = false) { index ->
+                    insertLiteralOverride(index, transparentTopBar)
+                }
+            }
+
+            // The tabs bar of a page is left without a background while the transparent top bar is on.
+            TabsBarTransparentTopBarFeatureFlagFingerprint.matchOrNull()?.let {
+                it.method.insertLiteralOverride(it.instructionMatches.last().index, transparentTopBar)
+            }
+        }
+
+        // https://github.com/MorpheApp/morphe-patches/issues/5922
+        // The channel flag above also turns off the frosted top bar. With this flag, the status bar of a page
+        // without a header, such as the home feed, is then dimmed with translucent black over the top bar.
+        // The status bar follows the top bar on every page instead, as in older targets.
+        if (is_21_44_or_greater) {
+            StatusBarScrollColorOnlyWithHeaderFeatureFlagFingerprint.let {
+                it.method.insertLiteralOverride(it.instructionMatches.first().index, false)
             }
         }
 

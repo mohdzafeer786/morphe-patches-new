@@ -73,6 +73,13 @@ public final class GlassCapsuleDrawable extends Drawable {
         }
 
         /**
+         * Draws the bar around the capsule over a dark player, by default with the color given.
+         */
+        default void drawDarkPlayerBar(Canvas canvas, Rect bounds, int color) {
+            canvas.drawColor(color);
+        }
+
+        /**
          * @return If the capsule is drawn over a playing video, such as a miniplayer that shows the video
          *         behind its controls. The capsule then has the colors it has over a dark player,
          *         but nothing is drawn around it.
@@ -93,6 +100,24 @@ public final class GlassCapsuleDrawable extends Drawable {
          */
         default float getCornerRadius(RectF capsule) {
             return capsule.height() / 2;
+        }
+
+        /**
+         * @return The top edge of the selected tab indicator region, by default {@code capsule.top}.
+         *         When the navigation bar is merged with a miniplayer above it, this restricts the
+         *         full-height pill indicator to the navigation bar section of the dock.
+         */
+        default float getIndicatorTop(RectF capsule) {
+            return capsule.top;
+        }
+
+        /**
+         * @return The ancestor view used to compute the horizontal position of the selected tab,
+         *         or null to use the drawable's host view.
+         */
+        @Nullable
+        default View getTabCoordinateRoot() {
+            return null;
         }
     }
 
@@ -212,6 +237,7 @@ public final class GlassCapsuleDrawable extends Drawable {
     private float shaderBottom = Float.NaN;
     private float shaderLeft = Float.NaN;
     private float shaderRight = Float.NaN;
+    private float shaderRadius = Float.NaN;
 
     @ColorInt
     private int fillColor;
@@ -471,14 +497,15 @@ public final class GlassCapsuleDrawable extends Drawable {
     }
 
     private void updateShaders() {
+        final float radius = host.getCornerRadius(capsule);
         if (capsule.top == shaderTop && capsule.bottom == shaderBottom
-                && capsule.left == shaderLeft && capsule.right == shaderRight) return;
+                && capsule.left == shaderLeft && capsule.right == shaderRight && radius == shaderRadius) return;
         shaderTop = capsule.top;
         shaderBottom = capsule.bottom;
         shaderLeft = capsule.left;
         shaderRight = capsule.right;
+        shaderRadius = radius;
 
-        final float radius = host.getCornerRadius(capsule);
         capsulePath.reset();
         capsulePath.addRoundRect(capsule, radius, radius, Path.Direction.CW);
 
@@ -512,7 +539,7 @@ public final class GlassCapsuleDrawable extends Drawable {
             // The bar keeps the color the app gives it over the player, such as a dark theme color,
             // or black, as the player is always dark.
             if (style == STYLE_DARK_PLAYER && !host.isOverVideo()) {
-                canvas.drawColor(darkPlayerBarColor != 0 ? darkPlayerBarColor : Color.BLACK);
+                host.drawDarkPlayerBar(canvas, getBounds(), darkPlayerBarColor != 0 ? darkPlayerBarColor : Color.BLACK);
             }
 
             // Soft shadow below the capsule.
@@ -587,21 +614,15 @@ public final class GlassCapsuleDrawable extends Drawable {
         View tab = host.getSelectedTabView();
         if (tab == null || tab.getVisibility() != View.VISIBLE || tab.getWidth() <= 0) return;
 
-        // The position of the tab inside the navigation bar.
-        final float tabLeft = GlassNavigationBarLayout.getLeftIn(tab, view);
+        // The position of the tab inside the navigation bar or common container.
+        View root = host.getTabCoordinateRoot();
+        final float tabLeft = GlassNavigationBarLayout.getLeftIn(tab, root != null ? root : view);
         if (Float.isNaN(tabLeft)) return;
 
-        final float minLeft = capsule.left + INDICATOR_INSET;
-        final float maxRight = capsule.right - INDICATOR_INSET;
-        float targetLeft = tabLeft + INDICATOR_INSET;
-        float targetRight = tabLeft + tab.getWidth() - INDICATOR_INSET;
-        if (targetRight - targetLeft > INDICATOR_MAX_WIDTH) {
-            final float center = (targetLeft + targetRight) / 2;
-            targetLeft = center - INDICATOR_MAX_WIDTH / 2f;
-            targetRight = center + INDICATOR_MAX_WIDTH / 2f;
-        }
-        targetLeft = Math.max(targetLeft, minLeft);
-        targetRight = Math.min(targetRight, maxRight);
+        final float indicatorTop = Math.max(capsule.top, host.getIndicatorTop(capsule));
+        getIndicatorBounds(tabLeft, tab.getWidth(), capsule, indicatorTop, scratch);
+        final float targetLeft = scratch.left;
+        final float targetRight = scratch.right;
 
         float left = targetLeft;
         float right = targetRight;
@@ -612,7 +633,7 @@ public final class GlassCapsuleDrawable extends Drawable {
         }
         if (right - left <= 0) return;
 
-        scratch.set(left, capsule.top + INDICATOR_INSET, right, capsule.bottom - INDICATOR_INSET);
+        scratch.set(left, scratch.top, right, scratch.bottom);
         if (scratch.height() <= 0) return;
         // The corners follow the corners of the capsule, half the height with a round capsule.
         final float radius = getIndicatorRadius(host.getCornerRadius(capsule), scratch.height());
@@ -621,6 +642,26 @@ public final class GlassCapsuleDrawable extends Drawable {
         lastIndicatorLeft = left;
         lastIndicatorRight = right;
         lastIndicatorValid = true;
+    }
+
+    /**
+     * The selected button indicator of a button, also used for the touch feedback of the buttons.
+     *
+     * @param tabLeft  The left of the button, in the coordinates of the capsule.
+     * @param tabWidth The width of the button.
+     * @param top      The top of the part of the capsule the buttons are in.
+     * @param out      Set to the indicator.
+     */
+    public static void getIndicatorBounds(float tabLeft, float tabWidth, RectF capsule, float top, RectF out) {
+        float left = tabLeft + INDICATOR_INSET;
+        float right = tabLeft + tabWidth - INDICATOR_INSET;
+        if (right - left > INDICATOR_MAX_WIDTH) {
+            final float center = (left + right) / 2;
+            left = center - INDICATOR_MAX_WIDTH / 2f;
+            right = center + INDICATOR_MAX_WIDTH / 2f;
+        }
+        out.set(Math.max(left, capsule.left + INDICATOR_INSET), top + INDICATOR_INSET,
+                Math.min(right, capsule.right - INDICATOR_INSET), capsule.bottom - INDICATOR_INSET);
     }
 
     /**
