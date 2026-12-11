@@ -26,10 +26,6 @@ import app.morphe.patches.music.interaction.crossfade.PauseVideoFingerprint
 import app.morphe.patches.music.interaction.crossfade.PlayVideoFingerprint
 import app.morphe.patches.music.misc.extension.sharedExtensionPatch
 import app.morphe.patches.music.misc.litho.filter.lithoFilterPatch
-import app.morphe.patches.music.misc.mediasession.addSetMetadataHook
-import app.morphe.patches.music.misc.mediasession.addSetMetadataWithSessionHook
-import app.morphe.patches.music.misc.mediasession.addSetPlaybackStateHook
-import app.morphe.patches.music.misc.mediasession.mediaSessionHookPatch
 import app.morphe.patches.music.misc.playservice.is_9_39_or_greater
 import app.morphe.patches.music.misc.playservice.versionCheckPatch
 import app.morphe.patches.music.misc.proto.elementProtoParserHookPatch
@@ -37,7 +33,12 @@ import app.morphe.patches.music.misc.settings.PreferenceScreen
 import app.morphe.patches.music.misc.settings.settingsPatch
 import app.morphe.patches.music.shared.Constants.COMPATIBILITY_YOUTUBE_MUSIC
 import app.morphe.patches.music.video.information.musicVideoInformationPatch
+import app.morphe.patches.shared.misc.assistant.settingsAssistantManifestPatch
 import app.morphe.patches.shared.misc.litho.filter.addLithoFilter
+import app.morphe.patches.shared.misc.mediasession.addSetMetadataHook
+import app.morphe.patches.shared.misc.mediasession.addSetMetadataWithSessionHook
+import app.morphe.patches.shared.misc.mediasession.addSetPlaybackStateHook
+import app.morphe.patches.shared.misc.mediasession.mediaSessionHookPatch
 import app.morphe.patches.shared.misc.proto.hookElement
 import app.morphe.patches.shared.misc.settings.preference.InputType
 import app.morphe.patches.shared.misc.settings.preference.ListPreference
@@ -88,6 +89,8 @@ val lyricsPatch = patch(
         mediaSessionHookPatch,
         musicVideoInformationPatch,
         versionCheckPatch,
+        // Gemini Nano on-device lyrics need the AICore / network permissions at runtime.
+        settingsAssistantManifestPatch(),
         // The copy, romanize, and jump-to-current buttons need their icons whether
         // the patches that own these resources are applied.
         patch {
@@ -122,6 +125,7 @@ val lyricsPatch = patch(
                 copyResources(
                     "lyricsfullscreenbutton",
                     ResourceGroup("drawable",
+                        "morphe_duet_palette.xml",
                         "morphe_fullscreen_enter.xml",
                         "morphe_fullscreen_exit.xml")
                 )
@@ -130,6 +134,10 @@ val lyricsPatch = patch(
     )
 
     compatibleWith(COMPATIBILITY_YOUTUBE_MUSIC)
+
+    // The optional on-device similarity filter uses the shared LiteRT-LM embedding extension.
+    // Including it here means the lyrics patch works whether or not Settings assistant is selected.
+    extendWith("extensions/assistant.mpe")
 
     execute {
         PreferenceScreen.LYRICS.addPreferences(
@@ -198,8 +206,9 @@ val lyricsPatch = patch(
                 preferences = setOf(
                     NonInteractivePreference(
                         key = "morphe_music_lyrics_text_size",
+                        titleKey = "morphe_music_lyrics_text_size_title",
                         summaryKey = "morphe_music_lyrics_text_size_summary",
-                        tag = "app.morphe.extension.shared.settings.preference.SeekBarPreference",
+                        tag = "app.morphe.extension.music.settings.preference.LyricsTextSizeColorPreference",
                         selectable = true,
                         dependency = "morphe_music_lyrics_enabled"
                     ),
@@ -212,7 +221,14 @@ val lyricsPatch = patch(
                         dependency = "morphe_music_lyrics_enabled"
                     ),
                     SwitchPreference("morphe_music_lyrics_word_sync", summary = true),
-                    ListPreference("morphe_music_lyrics_word_animation_mode"),
+                    NonInteractivePreference(
+                        key = "morphe_music_lyrics_word_animation_mode",
+                        titleKey = "morphe_music_lyrics_word_animation_mode_title",
+                        summaryKey = "morphe_music_lyrics_word_anim_smooth",
+                        tag = "app.morphe.extension.music.settings.preference.LyricsWordHighlightPreference",
+                        selectable = true,
+                        dependency = "morphe_music_lyrics_word_sync"
+                    ),
                     SwitchPreference("morphe_music_lyrics_spring_scroll", summary = true),
                     SwitchPreference("morphe_music_lyrics_relax_scroll", summary = true),
                     SwitchPreference("morphe_music_lyrics_gap_dots", summary = true),
@@ -255,8 +271,14 @@ val lyricsPatch = patch(
                     SwitchPreference("morphe_music_lyrics_tap_to_seek", summary = true),
                     SwitchPreference("morphe_music_lyrics_long_press_share_mode", summary = true),
                     SwitchPreference("morphe_music_lyrics_keep_screen_on", summary = true),
-                    SwitchPreference("morphe_music_lyrics_dynamic_background", summary = true),
-                    SwitchPreference("morphe_music_lyrics_dynamic_background_animated", summary = true),
+                    NonInteractivePreference(
+                        key = "morphe_music_lyrics_panel_bg_mode",
+                        titleKey = "morphe_music_lyrics_panel_bg_title",
+                        summaryKey = "morphe_music_lyrics_panel_bg_summary",
+                        tag = "app.morphe.extension.music.settings.preference.LyricsBackgroundPreference",
+                        selectable = true,
+                        dependency = "morphe_music_lyrics_enabled"
+                    ),
                     SwitchPreference("morphe_music_lyrics_show_copy_button", summary = true),
                     SwitchPreference("morphe_music_lyrics_show_refresh_button", summary = true),
                     SwitchPreference("morphe_music_lyrics_show_translate_button", summary = true),
@@ -316,6 +338,11 @@ val lyricsPatch = patch(
                 key = "morphe_settings_music_lyrics_metadata",
                 sorting = Sorting.UNSORTED,
                 preferences = setOf(
+                    SwitchPreference(
+                        key = "morphe_music_lyrics_embedding_filter",
+                        summary = true,
+                        tag = "app.morphe.extension.music.settings.preference.LyricsEmbeddingFilterPreference"
+                    ),
                     TextPreference(
                         key = "morphe_music_lyrics_custom_regex",
                         inputType = InputType.TEXT_MULTI_LINE

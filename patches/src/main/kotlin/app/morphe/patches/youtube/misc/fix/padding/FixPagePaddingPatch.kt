@@ -13,6 +13,7 @@ import app.morphe.patcher.patch.patch
 import app.morphe.patcher.util.addInstructionsAtControlFlowLabel
 import app.morphe.patcher.util.matchAllMethodIndicesForEach
 import app.morphe.patches.youtube.misc.extension.sharedExtensionPatch
+import app.morphe.patches.youtube.misc.navigation.SearchResultsFragmentOnCreateViewFingerprint
 import app.morphe.patches.youtube.misc.playservice.is_21_07_or_greater
 import app.morphe.patches.youtube.misc.playservice.is_21_46_or_greater
 import app.morphe.patches.youtube.misc.playservice.versionCheckPatch
@@ -39,11 +40,13 @@ internal val fixPagePaddingPatch = patch(
 
     execute {
         if (is_21_07_or_greater) {
-            listOf(
-                IncognitoSearchPaddingFeatureFlagFingerprint,
-                KeyboardHidesNavigationBarFeatureFlagFingerprint
-            ).forEach { fingerprint ->
-                fingerprint.matchAllMethodIndicesForEach(requireMatches = false) { index ->
+            buildList {
+                // The incognito search flag is gone in 21.46.
+                if (!is_21_46_or_greater)
+                    add(IncognitoSearchPaddingFeatureFlagFingerprint)
+                add(KeyboardHidesNavigationBarFeatureFlagFingerprint)
+            }.forEach { fingerprint ->
+                fingerprint.matchAllMethodIndicesForEach { index ->
                     insertLiteralOverride(index, false)
                 }
             }
@@ -93,7 +96,10 @@ internal val fixPagePaddingPatch = patch(
             }
         }
 
-        listOf(FeedListPaddingFingerprint, BrowseListBottomPaddingFingerprint).forEach {
+        listOf(
+            FeedListPaddingFingerprint,
+            SearchResultsListBottomPaddingFingerprint(SearchResultsFragmentOnCreateViewFingerprint.originalClassDef.type)
+        ).forEach {
             it.method.apply {
                 val index = it.instructionMatches.last().index
                 val paddingInstruction = getInstruction<FiveRegisterInstruction>(index)
