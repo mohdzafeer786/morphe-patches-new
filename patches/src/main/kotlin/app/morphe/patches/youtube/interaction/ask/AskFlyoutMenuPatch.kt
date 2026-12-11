@@ -38,7 +38,6 @@ import app.morphe.patches.youtube.misc.settings.PreferenceScreen
 import app.morphe.patches.youtube.misc.settings.settingsPatch
 import app.morphe.patches.youtube.shared.Constants.COMPATIBILITY_YOUTUBE
 import app.morphe.util.findInstructionIndicesReversedOrThrow
-import app.morphe.util.findMutableMethodOf
 import app.morphe.util.indexOfFirstInstructionOrThrow
 import app.morphe.util.indexOfFirstInstructionReversedOrThrow
 import app.morphe.util.setExtensionIsPatchIncluded
@@ -389,7 +388,7 @@ private fun addSummarizeItemToMenu() {
                 }
             )
 
-            findMutableMethodOf(menu.createRowMethod).addInstructions(
+            menu.createRowMethod.addInstructions(
                 0,
                 """
                     invoke-static/range { p0 .. p1 }, $EXTENSION_CLASS->onMenuRowCreated($MENU_ACCESS_INTERFACE$MENU_ITEM_ACCESS_INTERFACE)Ljava/lang/Object;
@@ -402,7 +401,7 @@ private fun addSummarizeItemToMenu() {
 
     // The bottom sheet handles the taps on its rows itself, and the popup with a tap handler of its rows.
     for (rowTapMethod in listOf(rowTapMatch.method, popupMenu.rowTapMethod)) {
-        mutableClassDefBy(rowTapMethod.definingClass).findMutableMethodOf(rowTapMethod).addInstructions(
+        rowTapMethod.addInstructions(
             0,
             """
                 invoke-static/range { p1 .. p1 }, $EXTENSION_CLASS->onMenuRowTapped(Ljava/lang/Object;)Z
@@ -454,7 +453,7 @@ private fun addSummarizeItemToMenu() {
  */
 private class MenuRows(
     val type: String,
-    val createRowMethod: Method,
+    val createRowMethod: MutableMethod,
     val rowsField: FieldReference,
     val dismissMethod: Method?,
 )
@@ -465,10 +464,10 @@ private class MenuRows(
  */
 private class PopupMenu(
     val type: String,
-    val createRowMethod: Method,
+    val createRowMethod: MutableMethod,
     val rowsField: FieldReference,
     val dismissMethod: Method,
-    val rowTapMethod: Method,
+    val rowTapMethod: MutableMethod,
 )
 
 private fun findPopupMenu(
@@ -570,6 +569,8 @@ private fun restoreMenuRowTextConstraints() {
                 if-eqz v0, :no_text_container
                 invoke-virtual { v0 }, Landroid/widget/LinearLayout;->getLayoutParams()Landroid/view/ViewGroup$LayoutParams;
                 move-result-object v1
+                instance-of v2, v1, $$constraintsClass
+                if-eqz v2, :no_text_container
                 check-cast v1, $$constraintsClass
                 const/4 v2, -0x1
                 iput v2, v1, $${startConstraintFields[0]}

@@ -185,6 +185,25 @@ val glassNavigationBarPatch = patch(
             }
         }
 
+        // Sliding selection draws on the row of buttons. It needs the button positions,
+        // which are hooked with Label beside icon on 2026.47.0+.
+        if (is_2026_47_0_or_greater) {
+            BottomNavRowHeightFingerprint.let {
+                val heightCallMatch = it.instructionMatches[2]
+                val moveResultMatch = it.instructionMatches[3]
+                val register = moveResultMatch.getInstruction<OneRegisterInstruction>().registerA
+
+                it.method.addInstructions(
+                    moveResultMatch.index + 1,
+                    """
+                        invoke-static/range { v$register .. v$register }, $EXTENSION_CLASS->getBarRowModifier($MODIFIER_INTERFACE)Ljava/lang/Object;
+                        move-result-object v$register
+                        check-cast v$register, ${heightCallMatch.methodReference.returnType}
+                    """
+                )
+            }
+        }
+
         // The row and the bar are taller if the capsule is taller than the row.
         listOf(BottomNavRowHeightFingerprint, BottomNavBarHeightFingerprint).forEach { fingerprint ->
             fingerprint.method.apply {
@@ -237,14 +256,38 @@ val glassNavigationBarPatch = patch(
         }
 
         if (is_2026_47_0_or_greater) {
+            // Leave the content padding of each screen to Reddit. Screens that end their
+            // content above the navigation bar would otherwise draw lists and sliders
+            // behind the floating bar.
             NavScreenContentStateConstructorFingerprint.method.addInstructions(
                 0,
                 """
                     invoke-static { p1 }, $EXTENSION_CLASS->setShowBottomNav(Z)V
-                    invoke-static { p2 }, $EXTENSION_CLASS->padContentForBottomNav(Z)Z
-                    move-result p2
                 """
             )
+
+            // Content is not padded for the bar, so the create chat button is moved above it.
+            CreateChatButtonFingerprint.method.addInstructions(
+                0,
+                """
+                    invoke-static/range { p1 .. p2 }, $EXTENSION_CLASS->getCreateChatButtonModifier(${MODIFIER_INTERFACE}Ljava/lang/Object;)Ljava/lang/Object;
+                    move-result-object p1
+                    check-cast p1, $modifierType
+                """
+            )
+
+            // The state of the screen being composed. During a transition between screens,
+            // the app builds the state of both screens.
+            NavScreenContentFingerprint.let {
+                val checkCastMatch = it.instructionMatches.first()
+                val screenRegister = checkCastMatch.instruction.registersUsed[0]
+
+                it.method.addInstruction(
+                    checkCastMatch.index + 1,
+                    "invoke-static/range { v$screenRegister .. v$screenRegister }, " +
+                            "$EXTENSION_CLASS->setComposingScreen(Ljava/lang/Object;)V"
+                )
+            }
         }
 
         BottomNavBarPlacementFingerprint.let {
@@ -303,8 +346,8 @@ val glassNavigationBarPatch = patch(
 
         BottomNavButtonFingerprint.matchAll().forEach { match ->
             match.method.apply {
-                // Hook the space first, so its index stays the same.
-                val spaceIndex = match.instructionMatches[1].index
+                // Hook the space and the content first, so their indexes stay the same.
+                val spaceIndex = match.instructionMatches[3].index
                 val spaceRegister = getInstruction<OneRegisterInstruction>(spaceIndex).registerA
 
                 addInstructions(
@@ -312,6 +355,20 @@ val glassNavigationBarPatch = patch(
                     """
                         invoke-static/range { v$spaceRegister .. v$spaceRegister }, $EXTENSION_CLASS->getBarButtonTopSpace(F)F
                         move-result v$spaceRegister
+                    """
+                )
+
+                // Full modifier of the button. Drawing added at its end wraps the icon and the label,
+                // but not the ripple, which is drawn by an earlier modifier.
+                val contentIndex = match.instructionMatches[2].index
+                val contentRegister = getInstruction<OneRegisterInstruction>(contentIndex).registerA
+
+                addInstructions(
+                    contentIndex + 1,
+                    """
+                        invoke-static/range { v$contentRegister .. v$contentRegister }, $EXTENSION_CLASS->getBarButtonContentModifier($MODIFIER_INTERFACE)Ljava/lang/Object;
+                        move-result-object v$contentRegister
+                        check-cast v$contentRegister, $modifierType
                     """
                 )
 
@@ -630,6 +687,7 @@ val glassNavigationBarPatch = patch(
                 parameters = listOf("Z"),
                 returnType = type,
                 smali = """
+                    invoke-static { p0, p1 }, $EXTENSION_CLASS->onBarButton($BAR_LABEL_INTERFACE${"Z"})V
                     iget-boolean v0, p0, $labelShownField
                     if-eqz v0, :original
                     invoke-static { p0, p1 }, $EXTENSION_CLASS->showBarButtonLabel($BAR_LABEL_INTERFACE${"Z"})Z
@@ -692,15 +750,19 @@ val glassNavigationBarPatch = patch(
                     )
 
                     // Change the widths before the button positions are calculated from them.
+                    // Sliding selection keeps both arrays and reads the positions once they are filled.
                     val itemsRegister = it.instructionMatches[0].instruction.registersUsed[0]
                     val positionsMatch = it.instructionMatches[5]
                     val totalRegister = positionsMatch.instruction.registersUsed[0]
                     val widthsRegister = positionsMatch.instruction.registersUsed[1]
+                    val positionsRegister = positionsMatch.instruction.registersUsed[2]
 
-                    addInstruction(
+                    addInstructions(
                         it.instructionMatches[4].index + 1,
-                        "invoke-static { v$widthsRegister, v$totalRegister, v$itemsRegister }, " +
-                            "$EXTENSION_CLASS->setBarItemWidths([IILjava/util/List;)V"
+                        """
+                            invoke-static { v$widthsRegister, v$totalRegister, v$itemsRegister }, $EXTENSION_CLASS->setBarItemWidths([IILjava/util/List;)V
+                            invoke-static { v$widthsRegister, v$positionsRegister, v$itemsRegister }, $EXTENSION_CLASS->setBarItemPositions([I[ILjava/util/List;)V
+                        """
                     )
                 }
             }
